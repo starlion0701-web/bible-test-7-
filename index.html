@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말씀 암송 프로그램 ULTRA</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        * {
+            box-sizing: border-box;
+            font-family: 'Pretendard', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #2c3e50;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 35px 30px;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 640px;
+            text-align: center;
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: scale(0.96) translateY(10px);
+        }
+
+        .active {
+            display: block;
+            animation: jelly 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes jelly {
+            0% { opacity: 0; transform: scale(0.9) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #4834d4, #686de0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 35px;
+        }
+
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .back-btn {
+            background: #f1f2f6;
+            border: none;
+            font-size: 16px;
+            color: #576574;
+            cursor: pointer;
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: #dfe4ea;
+            transform: translateX(-3px);
+        }
+
+        .progress {
+            font-size: 13px;
+            color: #4834d4;
+            font-weight: 700;
+            background: #eeecfb;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            background: #4834d4;
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(72, 52, 212, 0.25);
+            transition: all 0.25s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #5f27cd;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(72, 52, 212, 0.35);
+        }
+
+        .btn:active {
+            transform: scale(0.94) translateY(0);
+        }
+
+        .btn-secondary { background: #341f97; }
+        .btn-secondary:hover { background: #5f27cd; }
+        
+        .btn-outline {
+            background: transparent;
+            color: #4834d4;
+            border: 2px solid #4834d4;
+            box-shadow: none;
+        }
+        .btn-outline:hover { background: rgba(72, 52, 212, 0.04); }
+
+        .btn-sparta {
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.3);
+        }
+        .btn-sparta:hover {
+            background: linear-gradient(45deg, #ff6b81, #ff4757);
+            box-shadow: 0 10px 25px rgba(255, 71, 87, 0.4);
+        }
+
+        .verse-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .original-text {
+            background: #f8fafc;
+            padding: 22px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            text-align: left;
+            line-height: 1.6;
+            color: #34495e;
+            font-size: 17px;
+            border: 1px dashed #cbd5e1;
+            word-break: keep-all;
+        }
+
+        .blank-highlight {
+            color: #ff4757;
+            font-weight: 800;
+            background: #ffe0e3;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        .order-workspace {
+            background: #f1f5f9;
+            min-height: 80px;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            text-align: left;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-content: flex-start;
+        }
+
+        .word-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 25px;
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 16px;
+        }
+
+        .word-chip {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none;
+        }
+
+        .word-chip:hover {
+            transform: translateY(-2px);
+            border-color: #4834d4;
+            background: #eeecfb;
+        }
+
+        .word-chip:active { transform: scale(0.9); }
+
+        /* 워크스페이스에 들어간 칩이 호버될 때 삭제 느낌을 주는 효과 */
+        .workspace-chip:hover {
+            background: #ffeaea !important;
+            border-color: #ff4757 !important;
+            color: #ff4757;
+            text-decoration: line-through;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 18px;
+            font-size: 17px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            resize: none;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4834d4;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(72, 52, 212, 0.12);
+        }
+
+        .feedback {
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: none;
+            text-align: left;
+        }
+
+        .correct { background: #dcfce7; color: #15803d; border-left: 5px solid #22c55e; }
+        .incorrect { background: #fee2e2; color: #b91c1c; border-left: 5px solid #ef4444; }
+        
+        .correct-ans {
+            margin-top: 8px;
+            font-weight: 400;
+            color: #475569;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="menu-screen" class="screen active">
+        <h1>📖 말씀 암송 ULTRA</h1>
+        <div class="subtitle">가장 빠른 두뇌 각인 트레이닝 시스템</div>
+        
+        <div class="menu-grid">
+            <button class="btn" onclick="startProgram('practice')">👀 1. 연습 모드 (보고 치기)</button>
+            <button class="btn btn-secondary" onclick="startProgram('blank')">🎯 2. 빈칸 채우기 모드 (핵심 연상)</button>
+            <button class="btn btn-outline" onclick="startProgram('order')">🧩 3. 단어 블록 맞추기 (순서 조립)</button>
+            <button class="btn btn-outline" onclick="startProgram('fadeout')">⏳ 4. 페이드아웃 모드 (2초 뒤 소멸)</button>
+            <button class="btn btn-outline" onclick="startProgram('test')">🧠 5. 마스터 시험 모드 (완전 암송)</button>
+        </div>
+    </div>
+
+    <div id="typing-screen" class="screen">
+        <div class="top-nav">
+            <button class="back-btn" onclick="goBack()">◀ 메인</button>
+            <div class="progress" id="progress-text">1 / 18</div>
+        </div>
+        
+        <div class="verse-title" id="verse-title">시편 19편 1절</div>
+        
+        <div class="original-text" id="original-text"></div>
+        
+        <div id="order-container" style="display: none;">
+            <!-- 클릭 전체 취소 이벤트 제거됨 -->
+            <div class="order-workspace" id="order-workspace" title="단어를 다시 누르면 아래로 되돌아갑니다."></div>
+            <div class="word-pool" id="word-pool"></div>
+        </div>
+
+        <textarea id="user-input" placeholder="여기에 말씀을 입력하세요... (엔터를 누르면 제출됩니다)"></textarea>
+        
+        <div id="feedback-box" class="feedback"></div>
+        
+        <button class="btn" id="submit-btn" style="width:100%" onclick="checkAnswer()">제출하고 검사하기</button>
+        <button class="btn btn-secondary" id="next-btn" style="width:100%; display: none;" onclick="nextVerse()">다음 구절 넘어가기 ▶</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h1 style="font-size: 50px; margin-top: 20px;">🏆</h1>
+        <h1 id="result-title">트레이닝 완료!</h1>
+        <p style="font-size: 18px; margin: 25px 0;">성공 구절: <span id="final-score" style="color:#4834d4; font-weight:900; font-size:24px">0</span> / <span id="final-total">0</span></p>
+        
+        <div class="menu-grid" id="result-actions">
+        </div>
+    </div>
+</div>
+
+<script>
+    const database = [
+        { title: "시편 19편 1절", text: "하늘이 하나님의 영광을 선포하고 궁창이 그 손으로 하신 일을 나타내는도다" },
+        { title: "시편 19편 2절", text: "날은 날에게 말하고 밤은 밤에게 지식을 전하니" },
+        { title: "시편 19편 3절", text: "언어가 없고 들리는 소리도 없으나" },
+        { title: "시편 19편 4절", text: "그 소리가 온 땅에 통하고 그 말씀이 세계 끝까지 이르도다 하나님이 해를 위하여 하늘에 장막을 베푸셨도다" },
+        { title: "시편 19편 5절", text: "해는 그 방에서 나오는 신랑과 같고 그 길을 달리기 기뻐하는 장사 같아서" },
+        { title: "시편 19편 6절", text: "하늘 이 끝에서 나와서 하늘 저 끝까지 운행함이여 그 온기가 피하여 숨은 자 없도다" },
+        { title: "시편 19편 7절", text: "여호와의 율법은 완전하여 영혼을 소성케 하고 여호와의 증거는 확실하여 우둔한 자로 지혜롭게 하며" },
+        { title: "시편 19편 8절", text: "여호와의 교훈은 정직하여 마음을 기쁘게 하고 여호와의 계명은 순결하여 눈을 밝게 하도다" },
+        { title: "시편 19편 9절", text: "여호와를 경외하는 도는 정결하여 영원까지 이르고 여호와의 규례는 확실하여 다 의로우니" },
+        { title: "시편 19편 10절", text: "금 곧 많은 정금보다 더 사모할 것이며 꿀과 송이꿀보다 더 달도다" },
+        { title: "시편 19편 11절", text: "또 주의 종이 이로 경계를 받고 이를 지킴으로 상이 크니이다" },
+        { title: "시편 19편 12절", text: "자기 허물을 능히 깨달을 자 누구리요 나를 숨은 허물에서 벗어나게 하소서" },
+        { title: "시편 19편 13절", text: "또 주의 종으로 고범죄를 짓지 말게 하사 그 죄가 나를 주장치 못하게 하소서 그리하시면 내가 정직하여 큰 죄과에서 벗어나겠나이다" },
+        { title: "시편 19편 14절", text: "나의 반석이시요 나의 구속자이신 여호와여 내 입의 말과 마음의 묵상이 주의 앞에 열납되기를 원하나이다" },
+        { title: "골로새서 3:9~10", text: "너희가 서로 거짓말을 말라 옛 사람과 그 행위를 벗어버리고 새 사람을 입었으니 이는 자기를 창조하신 자의 형상을 좇아 지식에까지 새롭게 하심을 받는 자니라" },
+        { title: "데살로니가전서 5:23", text: "평강의 하나님이 친히 너희로 온전히 거룩하게 하시고 또 너희 온 영과 혼과 몸이 우리 주 예수 그리스도 강림하실 때에 흠 없게 보전되기를 원하노라" },
+        { title: "야고보서 3:17~18", text: "오직 위로부터 난 지혜는 첫째 성결하고 다음에 화평하고 관용하고 양순하며 긍휼과 선한 열매가 가득하고 편벽과 거짓이 없나니 화평케 하는 자들은 화평으로 심어 의의 열매를 거두느니라" },
+        { title: "히브리서 12:6", text: "주께서 그 사랑하시는 자를 징계하시고 그의 받으시는 아들마다 채찍질하심이니라 하였으니" }
+    ];
+
+    let currentVerses = [];
+    let wrongVerses = [];
+    let currentMode = '';
+    let currentIndex = 0;
+    let score = 0;
+    let fadeTimer = null;
+    let selectedOrderWords = [];
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function goBack() {
+        clearTimeout(fadeTimer);
+        switchScreen('menu-screen');
+    }
+
+    function startProgram(mode, isSparta = false) {
+        currentMode = mode;
+        if (!isSparta) {
+            currentVerses = [...database];
+            wrongVerses = [];
+        }
+        currentIndex = 0;
+        score = 0;
+        switchScreen('typing-screen');
+        loadVerse();
+    }
+
+    function loadVerse() {
+        clearTimeout(fadeTimer);
+        const verse = currentVerses[currentIndex];
+        
+        document.getElementById('progress-text').innerText = `${currentIndex + 1} / ${currentVerses.length}`;
+        document.getElementById('verse-title').innerText = verse.title;
+        
+        const originalTextDiv = document.getElementById('original-text');
+        const userInputTextarea = document.getElementById('user-input');
+        const orderContainer = document.getElementById('order-container');
+        
+        originalTextDiv.style.display = 'block';
+        originalTextDiv.style.opacity = '1';
+        originalTextDiv.style.transition = 'none';
+        userInputTextarea.style.display = 'block';
+        userInputTextarea.value = '';
+        userInputTextarea.disabled = false;
+        orderContainer.style.display = 'none';
+        
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('submit-btn').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'none';
+
+        if (currentMode === 'practice') {
+            originalTextDiv.innerText = verse.text;
+            userInputTextarea.focus();
+        } 
+        else if (currentMode === 'blank') {
+            let words = verse.text.split(' ');
+            let maskedWords = words.map((w, idx) => {
+                if (idx % 3 === 1 || (words.length <= 3 && idx === 1)) {
+                    return `<span class="blank-highlight"> [ 빈칸 ] </span>`;
+                }
+                return w;
+            });
+            originalTextDiv.innerHTML = maskedWords.join(' ');
+            userInputTextarea.focus();
+        } 
+        else if (currentMode === 'fadeout') {
+            originalTextDiv.innerText = verse.text;
+            userInputTextarea.focus();
+            fadeTimer = setTimeout(() => {
+                originalTextDiv.style.transition = 'opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+                originalTextDiv.style.opacity = '0';
+            }, 2000);
+        } 
+        else if (currentMode === 'test') {
+            originalTextDiv.style.display = 'none';
+            userInputTextarea.focus();
+        } 
+        else if (currentMode === 'order') {
+            userInputTextarea.style.display = 'none';
+            originalTextDiv.style.display = 'none';
+            orderContainer.style.display = 'block';
+            
+            selectedOrderWords = [];
+            setupOrderBlocks(verse.text);
+        }
+    }
+
+    function setupOrderBlocks(fullText) {
+        const poolZone = document.getElementById('word-pool');
+        const workZone = document.getElementById('order-workspace');
+        
+        workZone.innerHTML = `<span style="color:#a4b0be; font-size:14px">아래 단어 블록을 순서대로 터치하세요...<br>(잘못 누른 단어는 다시 누르면 돌아갑니다)</span>`;
+        poolZone.innerHTML = '';
+
+        let words = fullText.split(' ');
+        let shuffled = [...words].sort(() => Math.random() - 0.5);
+
+        shuffled.forEach((word) => {
+            let chip = document.createElement('div');
+            chip.className = 'word-chip';
+            chip.innerText = word;
+            chip.onclick = () => selectWord(chip, word);
+            poolZone.appendChild(chip);
+        });
+    }
+
+    // 풀(아래)에서 워크스페이스(위)로 단어 추가
+    function selectWord(chipElement, word) {
+        if(chipElement.style.visibility === 'hidden') return;
+        
+        selectedOrderWords.push({ word: word, originChip: chipElement });
+        chipElement.style.visibility = 'hidden';
+
+        renderWorkspace();
+    }
+
+    // 워크스페이스(위)에서 특정 단어 클릭 시 다시 풀(아래)로 원복
+    function removeWord(index) {
+        // 배열에서 해당 인덱스의 아이템을 삭제하고 가져옴
+        let removedItem = selectedOrderWords.splice(index, 1)[0];
+        // 숨겨놨던 원본 칩을 다시 보이게 함
+        removedItem.originChip.style.visibility = 'visible';
+        
+        renderWorkspace();
+    }
+
+    // 워크스페이스 렌더링
+    function renderWorkspace() {
+        const workZone = document.getElementById('order-workspace');
+        if(selectedOrderWords.length === 0) {
+            workZone.innerHTML = `<span style="color:#a4b0be; font-size:14px">아래 단어 블록을 순서대로 터치하세요...<br>(잘못 누른 단어는 다시 누르면 돌아갑니다)</span>`;
+            return;
+        }
+        
+        // 워크스페이스 안에 들어간 칩에는 workspace-chip 클래스와 onclick 이벤트를 추가
+        workZone.innerHTML = selectedOrderWords.map((item, index) => 
+            `<div class="word-chip workspace-chip" style="background:#eeecfb; border-color:#4834d4" onclick="removeWord(${index})">${item.word}</div>`
+        ).join('');
+    }
+
+    function checkAnswer() {
+        const correctText = currentVerses[currentIndex].text;
+        let answerText = '';
+
+        if (currentMode === 'order') {
+            answerText = selectedOrderWords.map(item => item.word).join(' ');
+        } else {
+            answerText = document.getElementById('user-input').value.trim();
+        }
+
+        if (answerText === '') return;
+
+        clearTimeout(fadeTimer);
+        document.getElementById('user-input').disabled = true;
+
+        const isCorrect = answerText.replace(/\s+/g, '') === correctText.replace(/\s+/g, '');
+        const feedbackBox = document.getElementById('feedback-box');
+
+        if (isCorrect) {
+            feedbackBox.innerHTML = "✨ 완벽하게 통과했습니다! 참 잘하셨습니다.";
+            feedbackBox.className = 'feedback correct';
+            score++;
+        } else {
+            feedbackBox.innerHTML = `⚠️ 오타 혹은 누락이 발생했습니다.<div class="correct-ans"><b>정답 원문:</b> ${correctText}</div>`;
+            feedbackBox.className = 'feedback incorrect';
+            wrongVerses.push(currentVerses[currentIndex]);
+        }
+        
+        // 정답 확인 후에는 위쪽 워크스페이스 클릭 비활성화 (포인터 이벤트 차단)
+        if (currentMode === 'order') {
+            document.getElementById('order-workspace').style.pointerEvents = 'none';
+        }
+
+        const originalTextDiv = document.getElementById('original-text');
+        originalTextDiv.innerText = correctText;
+        originalTextDiv.style.display = 'block';
+        originalTextDiv.style.opacity = '1';
+
+        feedbackBox.style.display = 'block';
+        document.getElementById('submit-btn').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'block';
+        document.getElementById('next-btn').focus();
+    }
+
+    function nextVerse() {
+        // 다음 문제로 넘어갈 때 마우스 클릭 차단했던 것 다시 풀기
+        document.getElementById('order-workspace').style.pointerEvents = 'auto';
+        
+        currentIndex++;
+        if (currentIndex < currentVerses.length) {
+            loadVerse();
+        } else {
+            showResultReport();
+        }
+    }
+
+    function showResultReport() {
+        switchScreen('result-screen');
+        document.getElementById('final-score').innerText = score;
+        document.getElementById('final-total').innerText = currentVerses.length;
+        
+        const actionGrid = document.getElementById('result-actions');
+        
+        actionGrid.innerHTML = `<button class="btn" onclick="goBack()">🏠 메인 메뉴로 이동</button>`;
+
+        if (wrongVerses.length > 0) {
+            document.getElementById('result-title').innerText = "틀린 구절이 존재합니다!";
+            let spartaBtn = document.createElement('button');
+            spartaBtn.className = "btn btn-sparta";
+            spartaBtn.innerHTML = `🔥 스파르타 오답 노트 시작 (${wrongVerses.length}구절)`;
+            spartaBtn.onclick = () => {
+                currentVerses = [...wrongVerses];
+                wrongVerses = []; 
+                startProgram(currentMode, true);
+            };
+            actionGrid.insertBefore(spartaBtn, actionGrid.firstChild);
+        } else {
+            document.getElementById('result-title').innerText = "🎉 100점 만점 돌파!";
+        }
+    }
+
+    document.getElementById('user-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if(document.getElementById('submit-btn').style.display !== 'none') {
+                checkAnswer();
+            } else if(document.getElementById('next-btn').style.display !== 'none') {
+                nextVerse();
+            }
+        }
+    });
+</script>
+</body>
+</html>
