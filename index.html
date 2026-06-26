@@ -172,6 +172,7 @@
             font-size: 17px;
             border: 1px dashed #cbd5e1;
             word-break: keep-all;
+            white-space: pre-wrap;
         }
 
         .blank-highlight {
@@ -180,6 +181,24 @@
             background: #ffe0e3;
             padding: 2px 6px;
             border-radius: 6px;
+        }
+
+        .typing-correct {
+            color: #22c55e;
+            font-weight: 700;
+        }
+        .typing-incorrect {
+            color: #ff4757;
+            background-color: #ffe0e3;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        .typing-cursor {
+            border-bottom: 3px solid #4834d4;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            50% { border-color: transparent; }
         }
 
         .order-workspace {
@@ -228,7 +247,6 @@
 
         .word-chip:active { transform: scale(0.9); }
 
-        /* 워크스페이스에 들어간 칩이 호버될 때 삭제 느낌을 주는 효과 */
         .workspace-chip:hover {
             background: #ffeaea !important;
             border-color: #ff4757 !important;
@@ -290,6 +308,7 @@
             <button class="btn btn-outline" onclick="startProgram('order')">🧩 3. 단어 블록 맞추기 (순서 조립)</button>
             <button class="btn btn-outline" onclick="startProgram('fadeout')">⏳ 4. 페이드아웃 모드 (2초 뒤 소멸)</button>
             <button class="btn btn-outline" onclick="startProgram('test')">🧠 5. 마스터 시험 모드 (완전 암송)</button>
+            <button class="btn btn-outline" onclick="startProgram('typing')" style="border-color: #22c55e; color: #15803d;">⌨️ 6. 한컴 타자 모드 (실시간 따라 치기)</button>
         </div>
     </div>
 
@@ -304,7 +323,6 @@
         <div class="original-text" id="original-text"></div>
         
         <div id="order-container" style="display: none;">
-            <!-- 클릭 전체 취소 이벤트 제거됨 -->
             <div class="order-workspace" id="order-workspace" title="단어를 다시 누르면 아래로 되돌아갑니다."></div>
             <div class="word-pool" id="word-pool"></div>
         </div>
@@ -406,6 +424,15 @@
             originalTextDiv.innerText = verse.text;
             userInputTextarea.focus();
         } 
+        else if (currentMode === 'typing') {
+            let text = verse.text;
+            let html = `<span class="typing-cursor">${text[0]}</span>`;
+            for(let i = 1; i < text.length; i++) {
+                html += `<span>${text[i]}</span>`;
+            }
+            originalTextDiv.innerHTML = html;
+            userInputTextarea.focus();
+        }
         else if (currentMode === 'blank') {
             let words = verse.text.split(' ');
             let maskedWords = words.map((w, idx) => {
@@ -458,27 +485,20 @@
         });
     }
 
-    // 풀(아래)에서 워크스페이스(위)로 단어 추가
     function selectWord(chipElement, word) {
         if(chipElement.style.visibility === 'hidden') return;
         
         selectedOrderWords.push({ word: word, originChip: chipElement });
         chipElement.style.visibility = 'hidden';
-
         renderWorkspace();
     }
 
-    // 워크스페이스(위)에서 특정 단어 클릭 시 다시 풀(아래)로 원복
     function removeWord(index) {
-        // 배열에서 해당 인덱스의 아이템을 삭제하고 가져옴
         let removedItem = selectedOrderWords.splice(index, 1)[0];
-        // 숨겨놨던 원본 칩을 다시 보이게 함
         removedItem.originChip.style.visibility = 'visible';
-        
         renderWorkspace();
     }
 
-    // 워크스페이스 렌더링
     function renderWorkspace() {
         const workZone = document.getElementById('order-workspace');
         if(selectedOrderWords.length === 0) {
@@ -486,7 +506,6 @@
             return;
         }
         
-        // 워크스페이스 안에 들어간 칩에는 workspace-chip 클래스와 onclick 이벤트를 추가
         workZone.innerHTML = selectedOrderWords.map((item, index) => 
             `<div class="word-chip workspace-chip" style="background:#eeecfb; border-color:#4834d4" onclick="removeWord(${index})">${item.word}</div>`
         ).join('');
@@ -504,40 +523,63 @@
 
         if (answerText === '') return;
 
-        clearTimeout(fadeTimer);
-        document.getElementById('user-input').disabled = true;
-
         const isCorrect = answerText.replace(/\s+/g, '') === correctText.replace(/\s+/g, '');
         const feedbackBox = document.getElementById('feedback-box');
 
         if (isCorrect) {
+            clearTimeout(fadeTimer);
+            document.getElementById('user-input').disabled = true;
             feedbackBox.innerHTML = "✨ 완벽하게 통과했습니다! 참 잘하셨습니다.";
             feedbackBox.className = 'feedback correct';
             score++;
+            
+            if (currentMode === 'order') {
+                document.getElementById('order-workspace').style.pointerEvents = 'none';
+            }
+
+            feedbackBox.style.display = 'block';
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'block';
+            document.getElementById('next-btn').focus();
         } else {
-            feedbackBox.innerHTML = `⚠️ 오타 혹은 누락이 발생했습니다.<div class="correct-ans"><b>정답 원문:</b> ${correctText}</div>`;
-            feedbackBox.className = 'feedback incorrect';
-            wrongVerses.push(currentVerses[currentIndex]);
-        }
-        
-        // 정답 확인 후에는 위쪽 워크스페이스 클릭 비활성화 (포인터 이벤트 차단)
-        if (currentMode === 'order') {
-            document.getElementById('order-workspace').style.pointerEvents = 'none';
-        }
+            // 한컴 타자 모드일 때는 오타 수정 후 다시 제출하도록 유도 (입력창 비활성화 안함)
+            if (currentMode === 'typing') {
+                feedbackBox.innerHTML = `⚠️ 오타가 있습니다. 빨간색으로 표시된 부분을 수정하고 다시 제출해주세요.`;
+                feedbackBox.className = 'feedback incorrect';
+                feedbackBox.style.display = 'block';
+                
+                // 오답 노트에 추가 (중복 방지)
+                if (!wrongVerses.includes(currentVerses[currentIndex])) {
+                    wrongVerses.push(currentVerses[currentIndex]);
+                }
+                
+                document.getElementById('user-input').focus();
+            } else {
+                // 다른 모드에서는 기존처럼 오답 처리 후 바로 다음으로 넘어가도록 입력창 비활성화
+                clearTimeout(fadeTimer);
+                document.getElementById('user-input').disabled = true;
+                feedbackBox.innerHTML = `⚠️ 오타 혹은 누락이 발생했습니다.<div class="correct-ans"><b>정답 원문:</b> ${correctText}</div>`;
+                feedbackBox.className = 'feedback incorrect';
+                wrongVerses.push(currentVerses[currentIndex]);
+                
+                if (currentMode === 'order') {
+                    document.getElementById('order-workspace').style.pointerEvents = 'none';
+                }
 
-        const originalTextDiv = document.getElementById('original-text');
-        originalTextDiv.innerText = correctText;
-        originalTextDiv.style.display = 'block';
-        originalTextDiv.style.opacity = '1';
+                const originalTextDiv = document.getElementById('original-text');
+                originalTextDiv.innerText = correctText;
+                originalTextDiv.style.display = 'block';
+                originalTextDiv.style.opacity = '1';
 
-        feedbackBox.style.display = 'block';
-        document.getElementById('submit-btn').style.display = 'none';
-        document.getElementById('next-btn').style.display = 'block';
-        document.getElementById('next-btn').focus();
+                feedbackBox.style.display = 'block';
+                document.getElementById('submit-btn').style.display = 'none';
+                document.getElementById('next-btn').style.display = 'block';
+                document.getElementById('next-btn').focus();
+            }
+        }
     }
 
     function nextVerse() {
-        // 다음 문제로 넘어갈 때 마우스 클릭 차단했던 것 다시 풀기
         document.getElementById('order-workspace').style.pointerEvents = 'auto';
         
         currentIndex++;
@@ -572,6 +614,32 @@
             document.getElementById('result-title').innerText = "🎉 100점 만점 돌파!";
         }
     }
+
+    document.getElementById('user-input').addEventListener('input', function(e) {
+        if (currentMode === 'typing') {
+            // 타이핑 중에는 피드백 상자를 숨겨 깔끔하게 유지
+            document.getElementById('feedback-box').style.display = 'none';
+
+            const correctText = currentVerses[currentIndex].text;
+            const inputText = e.target.value;
+            
+            let formattedHTML = '';
+            for (let i = 0; i < correctText.length; i++) {
+                if (i < inputText.length) {
+                    if (correctText[i] === inputText[i]) {
+                        formattedHTML += `<span class="typing-correct">${correctText[i]}</span>`;
+                    } else {
+                        formattedHTML += `<span class="typing-incorrect">${correctText[i]}</span>`;
+                    }
+                } else if (i === inputText.length) {
+                    formattedHTML += `<span class="typing-cursor">${correctText[i]}</span>`;
+                } else {
+                    formattedHTML += `<span>${correctText[i]}</span>`;
+                }
+            }
+            document.getElementById('original-text').innerHTML = formattedHTML;
+        }
+    });
 
     document.getElementById('user-input').addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
