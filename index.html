@@ -2,347 +2,447 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>말씀 암송 프로그램 ULTRA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WordMaster Pro</title>
     <style>
         @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
         
+        :root {
+            --primary: #3182F6; /* 토스 블루 */
+            --primary-hover: #1B64DA;
+            --bg-color: #F2F4F6;
+            --surface: #FFFFFF;
+            --text-main: #191F28;
+            --text-sub: #8B95A1;
+            --danger: #F04452;
+            --danger-bg: #FEECEF;
+            --success: #04C755;
+            --success-bg: #E4F9EB;
+            --border: #E5E8EB;
+        }
+
         * {
             box-sizing: border-box;
-            font-family: 'Pretendard', sans-serif;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background-color: #d1d6db;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            margin: 0;
-            color: #2c3e50;
-            padding: 20px;
         }
 
-        .container {
-            background: rgba(255, 255, 255, 0.98);
-            padding: 35px 30px;
-            border-radius: 28px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        /* 모바일 앱 프레임워크 느낌 */
+        .app-container {
             width: 100%;
-            max-width: 640px;
-            text-align: center;
+            max-width: 440px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: var(--bg-color);
             position: relative;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 480px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 32px;
+            }
         }
 
         .screen {
-            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            visibility: hidden;
             opacity: 0;
-            transform: scale(0.96) translateY(10px);
+            transform: translateX(20px);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow-y: auto;
         }
 
-        .active {
-            display: block;
-            animation: jelly 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        .screen.active {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 10;
         }
 
-        @keyframes jelly {
-            0% { opacity: 0; transform: scale(0.9) translateY(15px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
+        /* Header */
+        .header {
+            padding: 24px 20px 16px;
+            background: var(--bg-color);
+            position: sticky;
+            top: 0;
+            z-index: 20;
         }
 
-        h1 {
-            font-size: 28px;
+        .app-title {
+            font-size: 26px;
             font-weight: 800;
-            background: linear-gradient(45deg, #4834d4, #686de0);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 5px;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
         }
 
-        .subtitle {
-            color: #7f8c8d;
-            font-size: 14px;
-            margin-bottom: 35px;
+        .app-subtitle {
+            font-size: 15px;
+            color: var(--text-sub);
+            margin-top: 6px;
+            font-weight: 500;
         }
 
-        .top-nav {
+        /* Content Area */
+        .content {
+            padding: 0 20px 30px;
+            flex: 1;
+        }
+
+        /* Menu Cards */
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .menu-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 22px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .menu-card:active {
+            transform: scale(0.97);
+            background: #f9fafb;
+        }
+
+        .menu-icon {
+            font-size: 28px;
+            width: 48px;
+            height: 48px;
+            background: var(--bg-color);
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .menu-text-wrap {
+            flex: 1;
+            text-align: left;
+        }
+
+        .menu-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .menu-desc {
+            font-size: 13px;
+            color: var(--text-sub);
+            font-weight: 500;
+        }
+
+        /* Top Nav for Play Screens */
+        .play-nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            padding: 20px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
         }
 
-        .back-btn {
-            background: #f1f2f6;
+        .btn-back {
+            background: none;
             border: none;
             font-size: 16px;
-            color: #576574;
+            font-weight: 600;
+            color: var(--text-sub);
             cursor: pointer;
-            padding: 10px 16px;
-            border-radius: 14px;
-            font-weight: bold;
-            transition: all 0.2s ease;
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
 
-        .back-btn:hover {
-            background: #dfe4ea;
-            transform: translateX(-3px);
-        }
-
-        .progress {
+        .badge-progress {
+            background: var(--bg-color);
+            color: var(--primary);
             font-size: 13px;
-            color: #4834d4;
             font-weight: 700;
-            background: #eeecfb;
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 20px;
         }
 
-        .menu-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
-        .btn {
-            background: #4834d4;
-            color: white;
-            border: none;
-            padding: 16px 28px;
-            font-size: 16px;
-            font-weight: 700;
-            border-radius: 16px;
-            cursor: pointer;
-            box-shadow: 0 6px 18px rgba(72, 52, 212, 0.25);
-            transition: all 0.25s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn:hover {
-            background: #5f27cd;
-            transform: translateY(-4px);
-            box-shadow: 0 10px 25px rgba(72, 52, 212, 0.35);
-        }
-
-        .btn:active {
-            transform: scale(0.94) translateY(0);
-        }
-
-        .btn-secondary { background: #341f97; }
-        .btn-secondary:hover { background: #5f27cd; }
-        
-        .btn-outline {
-            background: transparent;
-            color: #4834d4;
-            border: 2px solid #4834d4;
-            box-shadow: none;
-        }
-        .btn-outline:hover { background: rgba(72, 52, 212, 0.04); }
-
-        .btn-sparta {
-            background: linear-gradient(45deg, #ff4757, #ff6b81);
-            color: white;
-            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.3);
-        }
-        .btn-sparta:hover {
-            background: linear-gradient(45deg, #ff6b81, #ff4757);
-            box-shadow: 0 10px 25px rgba(255, 71, 87, 0.4);
-        }
-
-        .verse-title {
-            font-size: 24px;
+        /* Verse Display */
+        .verse-header {
+            margin: 24px 0 16px;
+            font-size: 22px;
             font-weight: 800;
-            color: #2c3e50;
-            margin-bottom: 20px;
+            color: var(--text-main);
         }
 
-        .original-text {
-            background: #f8fafc;
-            padding: 22px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-            text-align: left;
+        .text-display {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: 20px;
+            font-size: 18px;
             line-height: 1.6;
-            color: #34495e;
-            font-size: 17px;
-            border: 1px dashed #cbd5e1;
+            color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-bottom: 24px;
+            font-weight: 500;
             word-break: keep-all;
             white-space: pre-wrap;
+            transition: all 0.3s;
         }
 
-        .blank-highlight {
-            color: #ff4757;
-            font-weight: 800;
-            background: #ffe0e3;
-            padding: 2px 6px;
-            border-radius: 6px;
+        /* Typing & Input */
+        .input-area {
+            width: 100%;
+            min-height: 120px;
+            background: var(--surface);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 20px;
+            font-size: 18px;
+            line-height: 1.6;
+            color: var(--text-main);
+            resize: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+            font-weight: 500;
+            transition: border-color 0.2s;
         }
 
-        .typing-correct {
-            color: #22c55e;
-            font-weight: 700;
-        }
-        .typing-incorrect {
-            color: #ff4757;
-            background-color: #ffe0e3;
-            border-radius: 4px;
-            font-weight: 700;
-        }
-        .typing-cursor {
-            border-bottom: 3px solid #4834d4;
-            animation: blink 1s step-end infinite;
-        }
-        @keyframes blink {
-            50% { border-color: transparent; }
+        .input-area:focus {
+            outline: none;
+            border-color: var(--primary);
         }
 
-        .order-workspace {
-            background: #f1f5f9;
-            min-height: 80px;
-            padding: 15px;
+        .input-area::placeholder {
+            color: #B0B8C1;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px;
             border-radius: 16px;
-            margin-bottom: 15px;
-            text-align: left;
-            border: 2px solid #cbd5e1;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            background: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            background: #D1D6DB;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Order Mode */
+        .workspace-area {
+            min-height: 100px;
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             align-content: flex-start;
+            border: 2px dashed var(--border);
         }
 
-        .word-pool {
+        .pool-area {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            justify-content: center;
-            margin-bottom: 25px;
-            background: #fafafa;
-            padding: 15px;
-            border-radius: 16px;
+            margin-bottom: 24px;
         }
 
         .word-chip {
-            background: white;
-            border: 1px solid #cbd5e1;
-            padding: 8px 14px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 15px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 16px;
             font-weight: 600;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: all 0.2s;
             user-select: none;
         }
 
-        .word-chip:hover {
-            transform: translateY(-2px);
-            border-color: #4834d4;
-            background: #eeecfb;
-        }
+        .word-chip:active { transform: scale(0.92); }
+        .workspace-chip { background: var(--bg-color); border-color: transparent; }
 
-        .word-chip:active { transform: scale(0.9); }
-
-        .workspace-chip:hover {
-            background: #ffeaea !important;
-            border-color: #ff4757 !important;
-            color: #ff4757;
-            text-decoration: line-through;
-        }
-
-        textarea {
-            width: 100%;
-            height: 120px;
-            padding: 18px;
-            font-size: 17px;
-            border: 2px solid #e2e8f0;
-            border-radius: 16px;
-            resize: none;
-            margin-bottom: 20px;
-            line-height: 1.6;
-            transition: all 0.3s ease;
-            background: #f8fafc;
-        }
-
-        textarea:focus {
-            outline: none;
-            border-color: #4834d4;
-            background: #ffffff;
-            box-shadow: 0 0 0 4px rgba(72, 52, 212, 0.12);
-        }
-
-        .feedback {
-            padding: 18px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-            font-weight: 700;
-            display: none;
-            text-align: left;
-        }
-
-        .correct { background: #dcfce7; color: #15803d; border-left: 5px solid #22c55e; }
-        .incorrect { background: #fee2e2; color: #b91c1c; border-left: 5px solid #ef4444; }
+        /* Real-time feedback */
+        .t-correct { color: var(--success); font-weight: 700; }
+        .t-wrong { color: var(--danger); font-weight: 700; background: var(--danger-bg); border-radius: 4px; padding: 0 2px; }
+        .t-cursor { border-bottom: 3px solid var(--primary); animation: blink 1s infinite; }
         
-        .correct-ans {
-            margin-top: 8px;
-            font-weight: 400;
-            color: #475569;
-            font-size: 15px;
+        .choseong-hint { color: var(--primary); font-weight: 700; background: #e8f3ff; padding: 2px 6px; border-radius: 6px; }
+
+        @keyframes blink { 50% { border-color: transparent; } }
+        
+        .shake { animation: shakeError 0.4s ease-in-out; }
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
         }
+
+        /* Status Toast */
+        .status-toast {
+            padding: 16px 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 15px;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .toast-success { background: var(--success-bg); color: #009944; }
+        .toast-error { background: var(--danger-bg); color: #C92A36; }
+        
+        .correct-ans { margin-top: 6px; font-weight: 500; color: var(--text-sub); font-size: 14px; }
+        
+        /* Result Screen */
+        .result-wrap {
+            text-align: center;
+            padding: 60px 20px 20px;
+        }
+        .result-emoji { font-size: 64px; margin-bottom: 16px; }
+        .result-title { font-size: 28px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; }
+        .result-score { font-size: 20px; color: var(--text-sub); font-weight: 600; margin-bottom: 40px; }
+        .result-score span { color: var(--primary); font-size: 28px; font-weight: 800; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div id="menu-screen" class="screen active">
-        <h1>📖 말씀 암송 ULTRA</h1>
-        <div class="subtitle">가장 빠른 두뇌 각인 트레이닝 시스템</div>
-        
-        <div class="menu-grid">
-            <button class="btn" onclick="startProgram('practice')">👀 1. 연습 모드 (보고 치기)</button>
-            <button class="btn btn-secondary" onclick="startProgram('blank')">🎯 2. 빈칸 채우기 모드 (핵심 연상)</button>
-            <button class="btn btn-outline" onclick="startProgram('order')">🧩 3. 단어 블록 맞추기 (순서 조립)</button>
-            <button class="btn btn-outline" onclick="startProgram('fadeout')">⏳ 4. 페이드아웃 모드 (2초 뒤 소멸)</button>
-            <button class="btn btn-outline" onclick="startProgram('test')">🧠 5. 마스터 시험 모드 (완전 암송)</button>
-            <button class="btn btn-outline" onclick="startProgram('typing')" style="border-color: #22c55e; color: #15803d;">⌨️ 6. 한컴 타자 모드 (실시간 따라 치기)</button>
+<div class="app-container">
+    
+    <div id="screen-home" class="screen active">
+        <div class="header">
+            <div class="app-title">WordMaster Pro</div>
+            <div class="app-subtitle">가장 완벽한 말씀 각인 시스템</div>
+        </div>
+        <div class="content">
+            <div class="menu-list">
+                
+                <div class="menu-card" onclick="startApp('read')">
+                    <div class="menu-icon">👀</div>
+                    <div class="menu-text-wrap">
+                        <div class="menu-title">암기 카드 (통독)</div>
+                        <div class="menu-desc">원문을 읽고 화면을 터치해 가려보세요.</div>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="startApp('typing')">
+                    <div class="menu-icon">⌨️</div>
+                    <div class="menu-text-wrap">
+                        <div class="menu-title">실시간 타자 훈련</div>
+                        <div class="menu-desc">원문을 보며 정확하고 빠르게 따라 칩니다.</div>
+                    </div>
+                </div>
+
+                <div class="menu-card" style="border: 2px solid var(--primary);" onclick="startApp('choseong')">
+                    <div class="menu-icon">🎯</div>
+                    <div class="menu-text-wrap">
+                        <div class="menu-title">초성 연상 훈련 (New)</div>
+                        <div class="menu-desc">초성 힌트만 보고 전체 문장을 완성하세요.</div>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="startApp('order')">
+                    <div class="menu-icon">🧩</div>
+                    <div class="menu-text-wrap">
+                        <div class="menu-title">단어 블록 조립</div>
+                        <div class="menu-desc">흩어진 단어들을 올바른 순서로 맞춥니다.</div>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="startApp('master')">
+                    <div class="menu-icon">🧠</div>
+                    <div class="menu-text-wrap">
+                        <div class="menu-title">마스터 블라인드</div>
+                        <div class="menu-desc">아무 힌트 없이 완벽하게 암송합니다.</div>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 
-    <div id="typing-screen" class="screen">
-        <div class="top-nav">
-            <button class="back-btn" onclick="goBack()">◀ 메인</button>
-            <div class="progress" id="progress-text">1 / 18</div>
+    <div id="screen-play" class="screen">
+        <div class="play-nav">
+            <button class="btn-back" onclick="goHome()">❮ 뒤로</button>
+            <div class="badge-progress" id="progress-text">1 / 18</div>
         </div>
         
-        <div class="verse-title" id="verse-title">시편 19편 1절</div>
-        
-        <div class="original-text" id="original-text"></div>
-        
-        <div id="order-container" style="display: none;">
-            <div class="order-workspace" id="order-workspace" title="단어를 다시 누르면 아래로 되돌아갑니다."></div>
-            <div class="word-pool" id="word-pool"></div>
-        </div>
+        <div class="content" style="padding-top: 10px;">
+            <div class="verse-header" id="verse-title">시편 19편 1절</div>
+            
+            <div id="text-display" class="text-display"></div>
+            
+            <div id="order-ui" style="display: none;">
+                <div class="workspace-area" id="workspace" title="단어를 누르면 원래 자리로 돌아갑니다."></div>
+                <div class="pool-area" id="pool"></div>
+            </div>
 
-        <textarea id="user-input" placeholder="여기에 말씀을 입력하세요... (엔터를 누르면 제출됩니다)"></textarea>
-        
-        <div id="feedback-box" class="feedback"></div>
-        
-        <button class="btn" id="submit-btn" style="width:100%" onclick="checkAnswer()">제출하고 검사하기</button>
-        <button class="btn btn-secondary" id="next-btn" style="width:100%; display: none;" onclick="nextVerse()">다음 구절 넘어가기 ▶</button>
+            <textarea id="input-area" class="input-area" placeholder="말씀을 입력하세요 (엔터로 제출)"></textarea>
+            
+            <div id="status-toast" class="status-toast"></div>
+            
+            <button class="btn-primary" id="btn-submit" onclick="submitAnswer()">정답 확인</button>
+            <button class="btn-primary" id="btn-next" style="display: none; background: var(--text-main);" onclick="nextQuestion()">다음으로 넘어가기</button>
+        </div>
     </div>
 
-    <div id="result-screen" class="screen">
-        <h1 style="font-size: 50px; margin-top: 20px;">🏆</h1>
-        <h1 id="result-title">트레이닝 완료!</h1>
-        <p style="font-size: 18px; margin: 25px 0;">성공 구절: <span id="final-score" style="color:#4834d4; font-weight:900; font-size:24px">0</span> / <span id="final-total">0</span></p>
-        
-        <div class="menu-grid" id="result-actions">
+    <div id="screen-result" class="screen">
+        <div class="result-wrap">
+            <div class="result-emoji" id="res-emoji">🏆</div>
+            <div class="result-title" id="res-title">훈련 완료!</div>
+            <div class="result-score">성공한 구절 <br><span id="res-score">0</span> / <span id="res-total">0</span></div>
+            
+            <div class="menu-list" id="res-actions">
+                </div>
         </div>
     </div>
+
 </div>
 
 <script>
@@ -352,7 +452,7 @@
         { title: "시편 19편 3절", text: "언어가 없고 들리는 소리도 없으나" },
         { title: "시편 19편 4절", text: "그 소리가 온 땅에 통하고 그 말씀이 세계 끝까지 이르도다 하나님이 해를 위하여 하늘에 장막을 베푸셨도다" },
         { title: "시편 19편 5절", text: "해는 그 방에서 나오는 신랑과 같고 그 길을 달리기 기뻐하는 장사 같아서" },
-        { title: "시편 19편 6절", text: "하늘 이 끝에서 나와서 하늘 저 끝까지 운행함이여 그 온기에서 피하여 숨은 자 없도다" },
+        { title: "시편 19편 6절", text: "하늘 이 끝에서 나와서 하늘 저 끝까지 운행함이여 그 온기가 피하여 숨은 자 없도다" },
         { title: "시편 19편 7절", text: "여호와의 율법은 완전하여 영혼을 소성케 하고 여호와의 증거는 확실하여 우둔한 자로 지혜롭게 하며" },
         { title: "시편 19편 8절", text: "여호와의 교훈은 정직하여 마음을 기쁘게 하고 여호와의 계명은 순결하여 눈을 밝게 하도다" },
         { title: "시편 19편 9절", text: "여호와를 경외하는 도는 정결하여 영원까지 이르고 여호와의 규례는 확실하여 다 의로우니" },
@@ -366,291 +466,297 @@
         { title: "야고보서 3:17~18", text: "오직 위로부터 난 지혜는 첫째 성결하고 다음에 화평하고 관용하고 양순하며 긍휼과 선한 열매가 가득하고 편벽과 거짓이 없나니 화평케 하는 자들은 화평으로 심어 의의 열매를 거두느니라" },
         { title: "히브리서 12:6", text: "주께서 그 사랑하시는 자를 징계하시고 그의 받으시는 아들마다 채찍질하심이니라 하였으니" }
     ];
-
-    let currentVerses = [];
-    let wrongVerses = [];
-    let currentMode = '';
-    let currentIndex = 0;
+    let currentList = [];
+    let wrongList = [];
+    let mode = '';
+    let idx = 0;
     let score = 0;
-    let fadeTimer = null;
-    let selectedOrderWords = [];
+    
+    // 블록 조립용 배열
+    let blockWorkspace = [];
 
-    function switchScreen(screenId) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(screenId).classList.add('active');
+    const screens = {
+        home: document.getElementById('screen-home'),
+        play: document.getElementById('screen-play'),
+        result: document.getElementById('screen-result')
+    };
+
+    function navTo(screenName) {
+        Object.values(screens).forEach(s => s.classList.remove('active'));
+        screens[screenName].classList.add('active');
     }
 
-    function goBack() {
-        clearTimeout(fadeTimer);
-        switchScreen('menu-screen');
+    function goHome() {
+        navTo('home');
     }
 
-    function startProgram(mode, isSparta = false) {
-        currentMode = mode;
-        if (!isSparta) {
-            currentVerses = [...database];
-            wrongVerses = [];
+    // 초성 추출 함수
+    function getChoseong(str) {
+        const cho = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+        let result = "";
+        for(let i=0; i<str.length; i++) {
+            let code = str.charCodeAt(i) - 44032;
+            if(code > -1 && code < 11172) result += cho[Math.floor(code/588)];
+            else result += str.charAt(i); // 공백이나 특수기호는 그대로
         }
-        currentIndex = 0;
+        return result;
+    }
+
+    function startApp(selectedMode, isRetry = false) {
+        mode = selectedMode;
+        if (!isRetry) {
+            currentList = [...database];
+            wrongList = [];
+        }
+        idx = 0;
         score = 0;
-        switchScreen('typing-screen');
-        loadVerse();
+        navTo('play');
+        loadQuestion();
     }
 
-    function loadVerse() {
-        clearTimeout(fadeTimer);
-        const verse = currentVerses[currentIndex];
+    function loadQuestion() {
+        const item = currentList[idx];
+        document.getElementById('progress-text').innerText = `${idx + 1} / ${currentList.length}`;
+        document.getElementById('verse-title').innerText = item.title;
         
-        document.getElementById('progress-text').innerText = `${currentIndex + 1} / ${currentVerses.length}`;
-        document.getElementById('verse-title').innerText = verse.title;
+        const display = document.getElementById('text-display');
+        const input = document.getElementById('input-area');
+        const orderUI = document.getElementById('order-ui');
+        const btnSub = document.getElementById('btn-submit');
+        const btnNext = document.getElementById('btn-next');
+        const toast = document.getElementById('status-toast');
         
-        const originalTextDiv = document.getElementById('original-text');
-        const userInputTextarea = document.getElementById('user-input');
-        const orderContainer = document.getElementById('order-container');
-        
-        originalTextDiv.style.display = 'block';
-        originalTextDiv.style.opacity = '1';
-        originalTextDiv.style.transition = 'none';
-        userInputTextarea.style.display = 'block';
-        userInputTextarea.value = '';
-        userInputTextarea.disabled = false;
-        orderContainer.style.display = 'none';
-        
-        document.getElementById('feedback-box').style.display = 'none';
-        document.getElementById('submit-btn').style.display = 'block';
-        document.getElementById('next-btn').style.display = 'none';
+        // 초기화
+        display.style.display = 'block';
+        display.style.color = 'var(--text-main)';
+        display.style.background = 'var(--surface)';
+        display.onclick = null;
+        input.style.display = 'block';
+        input.value = '';
+        input.disabled = false;
+        orderUI.style.display = 'none';
+        toast.style.display = 'none';
+        btnSub.style.display = 'block';
+        btnNext.style.display = 'none';
 
-        if (currentMode === 'practice') {
-            originalTextDiv.innerText = verse.text;
-            userInputTextarea.focus();
-        } 
-        else if (currentMode === 'typing') {
-            let text = verse.text;
-            let html = `<span class="typing-cursor">${text[0]}</span>`;
-            for(let i = 1; i < text.length; i++) {
-                html += `<span>${text[i]}</span>`;
-            }
-            originalTextDiv.innerHTML = html;
-            userInputTextarea.focus();
-        }
-        else if (currentMode === 'blank') {
-            let words = verse.text.split(' ');
-            let maskedWords = words.map((w, idx) => {
-                if (idx % 3 === 1 || (words.length <= 3 && idx === 1)) {
-                    return `<span class="blank-highlight"> [ 빈칸 ] </span>`;
-                }
-                return w;
-            });
-            originalTextDiv.innerHTML = maskedWords.join(' ');
-            userInputTextarea.focus();
-        } 
-        else if (currentMode === 'fadeout') {
-            originalTextDiv.innerText = verse.text;
-            userInputTextarea.focus();
-            fadeTimer = setTimeout(() => {
-                originalTextDiv.style.transition = 'opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
-                originalTextDiv.style.opacity = '0';
-            }, 2000);
-        } 
-        else if (currentMode === 'test') {
-            originalTextDiv.style.display = 'none';
-            userInputTextarea.focus();
-        } 
-        else if (currentMode === 'order') {
-            userInputTextarea.style.display = 'none';
-            originalTextDiv.style.display = 'none';
-            orderContainer.style.display = 'block';
+        if (mode === 'read') {
+            display.innerText = item.text;
+            input.style.display = 'none';
+            btnSub.innerText = "다 외웠습니다";
             
-            selectedOrderWords = [];
-            setupOrderBlocks(verse.text);
+            // 암기 카드 기능 (터치 시 글자 가리기/보이기)
+            let isHidden = false;
+            display.onclick = () => {
+                isHidden = !isHidden;
+                if(isHidden) {
+                    display.style.color = 'transparent';
+                    display.style.background = '#E5E8EB';
+                } else {
+                    display.style.color = 'var(--text-main)';
+                    display.style.background = 'var(--surface)';
+                }
+            };
+        }
+        else if (mode === 'typing') {
+            let html = `<span class="t-cursor">${item.text[0]}</span>` + item.text.slice(1);
+            display.innerHTML = html;
+            input.focus();
+        }
+        else if (mode === 'choseong') {
+            const hint = getChoseong(item.text);
+            display.innerHTML = `<span class="choseong-hint">${hint}</span>`;
+            input.focus();
+        }
+        else if (mode === 'master') {
+            display.style.display = 'none';
+            input.focus();
+        }
+        else if (mode === 'order') {
+            input.style.display = 'none';
+            display.style.display = 'none';
+            orderUI.style.display = 'block';
+            initOrderGame(item.text);
         }
     }
 
-    function setupOrderBlocks(fullText) {
-        const poolZone = document.getElementById('word-pool');
-        const workZone = document.getElementById('order-workspace');
-        
-        workZone.innerHTML = `<span style="color:#a4b0be; font-size:14px">아래 단어 블록을 순서대로 터치하세요...<br>(잘못 누른 단어는 다시 누르면 돌아갑니다)</span>`;
-        poolZone.innerHTML = '';
+    function initOrderGame(text) {
+        blockWorkspace = [];
+        const pool = document.getElementById('pool');
+        document.getElementById('workspace').innerHTML = '<span style="color:#B0B8C1; font-size:15px; padding:8px;">순서대로 탭하세요...</span>';
+        pool.innerHTML = '';
 
-        let words = fullText.split(' ');
-        let shuffled = [...words].sort(() => Math.random() - 0.5);
-
-        shuffled.forEach((word) => {
+        let words = text.split(' ').sort(() => Math.random() - 0.5);
+        words.forEach((word) => {
             let chip = document.createElement('div');
             chip.className = 'word-chip';
             chip.innerText = word;
-            chip.onclick = () => selectWord(chip, word);
-            poolZone.appendChild(chip);
+            chip.onclick = () => {
+                if(chip.style.visibility !== 'hidden') {
+                    blockWorkspace.push({ word: word, ref: chip });
+                    chip.style.visibility = 'hidden';
+                    updateWorkspace();
+                }
+            };
+            pool.appendChild(chip);
         });
     }
 
-    function selectWord(chipElement, word) {
-        if(chipElement.style.visibility === 'hidden') return;
-        
-        selectedOrderWords.push({ word: word, originChip: chipElement });
-        chipElement.style.visibility = 'hidden';
-        renderWorkspace();
-    }
-
-    function removeWord(index) {
-        let removedItem = selectedOrderWords.splice(index, 1)[0];
-        removedItem.originChip.style.visibility = 'visible';
-        renderWorkspace();
-    }
-
-    function renderWorkspace() {
-        const workZone = document.getElementById('order-workspace');
-        if(selectedOrderWords.length === 0) {
-            workZone.innerHTML = `<span style="color:#a4b0be; font-size:14px">아래 단어 블록을 순서대로 터치하세요...<br>(잘못 누른 단어는 다시 누르면 돌아갑니다)</span>`;
+    function updateWorkspace() {
+        const ws = document.getElementById('workspace');
+        if (blockWorkspace.length === 0) {
+            ws.innerHTML = '<span style="color:#B0B8C1; font-size:15px; padding:8px;">순서대로 탭하세요...</span>';
             return;
         }
-        
-        workZone.innerHTML = selectedOrderWords.map((item, index) => 
-            `<div class="word-chip workspace-chip" style="background:#eeecfb; border-color:#4834d4" onclick="removeWord(${index})">${item.word}</div>`
+        ws.innerHTML = blockWorkspace.map((obj, i) => 
+            `<div class="word-chip workspace-chip" onclick="removeBlock(${i})">${obj.word}</div>`
         ).join('');
     }
 
-    function checkAnswer() {
-        const correctText = currentVerses[currentIndex].text;
-        let answerText = '';
-
-        if (currentMode === 'order') {
-            answerText = selectedOrderWords.map(item => item.word).join(' ');
-        } else {
-            answerText = document.getElementById('user-input').value.trim();
-        }
-
-        if (answerText === '') return;
-
-        const isCorrect = answerText.replace(/\s+/g, '') === correctText.replace(/\s+/g, '');
-        const feedbackBox = document.getElementById('feedback-box');
-
-        if (isCorrect) {
-            clearTimeout(fadeTimer);
-            document.getElementById('user-input').disabled = true;
-            feedbackBox.innerHTML = "✨ 완벽하게 통과했습니다! 참 잘하셨습니다.";
-            feedbackBox.className = 'feedback correct';
-            score++;
-            
-            if (currentMode === 'order') {
-                document.getElementById('order-workspace').style.pointerEvents = 'none';
-            }
-
-            feedbackBox.style.display = 'block';
-            document.getElementById('submit-btn').style.display = 'none';
-            document.getElementById('next-btn').style.display = 'block';
-            document.getElementById('next-btn').focus();
-        } else {
-            // 한컴 타자 모드일 때는 오타 수정 후 다시 제출하도록 유도 (입력창 비활성화 안함)
-            if (currentMode === 'typing') {
-                feedbackBox.innerHTML = `⚠️ 오타가 있습니다. 빨간색으로 표시된 부분을 수정하고 다시 제출해주세요.`;
-                feedbackBox.className = 'feedback incorrect';
-                feedbackBox.style.display = 'block';
-                
-                // 오답 노트에 추가 (중복 방지)
-                if (!wrongVerses.includes(currentVerses[currentIndex])) {
-                    wrongVerses.push(currentVerses[currentIndex]);
-                }
-                
-                document.getElementById('user-input').focus();
-            } else {
-                // 다른 모드에서는 기존처럼 오답 처리 후 바로 다음으로 넘어가도록 입력창 비활성화
-                clearTimeout(fadeTimer);
-                document.getElementById('user-input').disabled = true;
-                feedbackBox.innerHTML = `⚠️ 오타 혹은 누락이 발생했습니다.<div class="correct-ans"><b>정답 원문:</b> ${correctText}</div>`;
-                feedbackBox.className = 'feedback incorrect';
-                wrongVerses.push(currentVerses[currentIndex]);
-                
-                if (currentMode === 'order') {
-                    document.getElementById('order-workspace').style.pointerEvents = 'none';
-                }
-
-                const originalTextDiv = document.getElementById('original-text');
-                originalTextDiv.innerText = correctText;
-                originalTextDiv.style.display = 'block';
-                originalTextDiv.style.opacity = '1';
-
-                feedbackBox.style.display = 'block';
-                document.getElementById('submit-btn').style.display = 'none';
-                document.getElementById('next-btn').style.display = 'block';
-                document.getElementById('next-btn').focus();
-            }
-        }
+    function removeBlock(index) {
+        let removed = blockWorkspace.splice(index, 1)[0];
+        removed.ref.style.visibility = 'visible';
+        updateWorkspace();
     }
 
-    function nextVerse() {
-        document.getElementById('order-workspace').style.pointerEvents = 'auto';
-        
-        currentIndex++;
-        if (currentIndex < currentVerses.length) {
-            loadVerse();
-        } else {
-            showResultReport();
-        }
-    }
-
-    function showResultReport() {
-        switchScreen('result-screen');
-        document.getElementById('final-score').innerText = score;
-        document.getElementById('final-total').innerText = currentVerses.length;
-        
-        const actionGrid = document.getElementById('result-actions');
-        
-        actionGrid.innerHTML = `<button class="btn" onclick="goBack()">🏠 메인 메뉴로 이동</button>`;
-
-        if (wrongVerses.length > 0) {
-            document.getElementById('result-title').innerText = "틀린 구절이 존재합니다!";
-            let spartaBtn = document.createElement('button');
-            spartaBtn.className = "btn btn-sparta";
-            spartaBtn.innerHTML = `🔥 스파르타 오답 노트 시작 (${wrongVerses.length}구절)`;
-            spartaBtn.onclick = () => {
-                currentVerses = [...wrongVerses];
-                wrongVerses = []; 
-                startProgram(currentMode, true);
-            };
-            actionGrid.insertBefore(spartaBtn, actionGrid.firstChild);
-        } else {
-            document.getElementById('result-title').innerText = "🎉 100점 만점 돌파!";
-        }
-    }
-
-    document.getElementById('user-input').addEventListener('input', function(e) {
-        if (currentMode === 'typing') {
-            // 타이핑 중에는 피드백 상자를 숨겨 깔끔하게 유지
-            document.getElementById('feedback-box').style.display = 'none';
-
-            const correctText = currentVerses[currentIndex].text;
-            const inputText = e.target.value;
-            
-            let formattedHTML = '';
+    // 타자 입력 실시간 검사 로직
+    document.getElementById('input-area').addEventListener('input', function(e) {
+        if (mode === 'typing') {
+            document.getElementById('status-toast').style.display = 'none'; // 타이핑 시작하면 에러 숨김
+            const correctText = currentList[idx].text;
+            const inputVal = e.target.value;
+            let html = '';
             for (let i = 0; i < correctText.length; i++) {
-                if (i < inputText.length) {
-                    if (correctText[i] === inputText[i]) {
-                        formattedHTML += `<span class="typing-correct">${correctText[i]}</span>`;
-                    } else {
-                        formattedHTML += `<span class="typing-incorrect">${correctText[i]}</span>`;
-                    }
-                } else if (i === inputText.length) {
-                    formattedHTML += `<span class="typing-cursor">${correctText[i]}</span>`;
+                if (i < inputVal.length) {
+                    html += (correctText[i] === inputVal[i]) 
+                        ? `<span class="t-correct">${correctText[i]}</span>` 
+                        : `<span class="t-wrong">${correctText[i]}</span>`;
+                } else if (i === inputVal.length) {
+                    html += `<span class="t-cursor">${correctText[i]}</span>`;
                 } else {
-                    formattedHTML += `<span>${correctText[i]}</span>`;
+                    html += `<span>${correctText[i]}</span>`;
                 }
             }
-            document.getElementById('original-text').innerHTML = formattedHTML;
+            document.getElementById('text-display').innerHTML = html;
         }
     });
 
-    document.getElementById('user-input').addEventListener('keydown', function(e) {
+    document.getElementById('input-area').addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
             e.preventDefault();
-            if(document.getElementById('submit-btn').style.display !== 'none') {
-                checkAnswer();
-            } else if(document.getElementById('next-btn').style.display !== 'none') {
-                nextVerse();
-            }
+            const btnSub = document.getElementById('btn-submit');
+            if (btnSub.style.display !== 'none') submitAnswer();
+            else nextQuestion();
         }
     });
+
+    function showToast(type, msg) {
+        const toast = document.getElementById('status-toast');
+        toast.className = `status-toast ${type === 'success' ? 'toast-success' : 'toast-error'}`;
+        toast.innerHTML = msg;
+        toast.style.display = 'block';
+    }
+
+    function submitAnswer() {
+        const item = currentList[idx];
+        
+        // 통독 모드는 그냥 바로 넘어감
+        if (mode === 'read') {
+            score++;
+            nextQuestion();
+            return;
+        }
+
+        let userAnswer = mode === 'order' ? blockWorkspace.map(b => b.word).join(' ') : document.getElementById('input-area').value.trim();
+        if (userAnswer === '') return;
+
+        const isCorrect = userAnswer.replace(/\s+/g, '') === item.text.replace(/\s+/g, '');
+        
+        if (isCorrect) {
+            score++;
+            document.getElementById('input-area').disabled = true;
+            if(mode === 'order') document.getElementById('workspace').style.pointerEvents = 'none';
+            
+            showToast('success', '✨ 완벽합니다!');
+            
+            document.getElementById('btn-submit').style.display = 'none';
+            document.getElementById('btn-next').style.display = 'block';
+            document.getElementById('btn-next').focus();
+        } else {
+            // 틀렸을 때 화면 흔들림 효과
+            const app = document.querySelector('.app-container');
+            app.classList.remove('shake');
+            void app.offsetWidth; // trigger reflow
+            app.classList.add('shake');
+
+            if (mode === 'typing' || mode === 'choseong') {
+                showToast('error', '⚠️ 오타가 있습니다. 수정 후 다시 제출해주세요.');
+                if (!wrongList.includes(item)) wrongList.push(item);
+                document.getElementById('input-area').focus();
+            } else {
+                // 단어조립이나 마스터 모드에서는 틀리면 정답 보여주고 넘어감
+                document.getElementById('input-area').disabled = true;
+                if(mode === 'order') document.getElementById('workspace').style.pointerEvents = 'none';
+                
+                showToast('error', `오답입니다.<div class="correct-ans">정답: ${item.text}</div>`);
+                wrongList.push(item);
+
+                const display = document.getElementById('text-display');
+                display.innerText = item.text;
+                display.style.display = 'block';
+
+                document.getElementById('btn-submit').style.display = 'none';
+                document.getElementById('btn-next').style.display = 'block';
+            }
+        }
+    }
+
+    function nextQuestion() {
+        if(mode === 'order') document.getElementById('workspace').style.pointerEvents = 'auto';
+        idx++;
+        if (idx < currentList.length) {
+            loadQuestion();
+        } else {
+            finishGame();
+        }
+    }
+
+    function finishGame() {
+        navTo('result');
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('res-total').innerText = currentList.length;
+
+        const actionWrap = document.getElementById('res-actions');
+        actionWrap.innerHTML = `
+            <div class="menu-card" onclick="goHome()" style="background: var(--bg-color);">
+                <div class="menu-text-wrap" style="text-align: center;">
+                    <div class="menu-title" style="margin: 0;">🏠 메인 화면으로</div>
+                </div>
+            </div>
+        `;
+
+        if (wrongList.length > 0) {
+            document.getElementById('res-emoji').innerText = "🔥";
+            document.getElementById('res-title').innerText = "조금 더 분발하세요!";
+            
+            const retryBtn = document.createElement('div');
+            retryBtn.className = 'menu-card';
+            retryBtn.style.background = 'var(--text-main)';
+            retryBtn.innerHTML = `
+                <div class="menu-text-wrap" style="text-align: center; color: white;">
+                    <div class="menu-title" style="margin: 0; color: white;">오답 노트 재도전 (${wrongList.length}문제)</div>
+                </div>
+            `;
+            retryBtn.onclick = () => {
+                currentList = [...wrongList];
+                wrongList = [];
+                startApp(mode, true);
+            };
+            actionWrap.insertBefore(retryBtn, actionWrap.firstChild);
+        } else {
+            document.getElementById('res-emoji').innerText = "🎉";
+            document.getElementById('res-title').innerText = "완벽하게 마스터했습니다!";
+        }
+    }
 </script>
 </body>
 </html>
