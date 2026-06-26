@@ -269,6 +269,26 @@
             transform: none;
         }
 
+        /* 힌트 버튼 디자인 */
+        .btn-hint {
+            width: 100%;
+            background: transparent;
+            color: var(--text-sub);
+            border: none;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            border-radius: 12px;
+            transition: background 0.2s, color 0.2s;
+        }
+        
+        .btn-hint:active {
+            background: var(--border);
+            color: var(--text-main);
+        }
+
         /* Order Mode */
         .workspace-area {
             min-height: 100px;
@@ -332,11 +352,14 @@
             font-size: 15px;
             display: none;
             animation: slideUp 0.3s ease;
+            line-height: 1.5;
+            word-break: keep-all;
         }
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         .toast-success { background: var(--success-bg); color: #009944; }
         .toast-error { background: var(--danger-bg); color: #C92A36; }
+        .toast-hint { background: #e8f3ff; color: var(--primary); }
         
         .correct-ans { margin-top: 6px; font-weight: 500; color: var(--text-sub); font-size: 14px; }
         
@@ -429,6 +452,8 @@
             
             <button class="btn-primary" id="btn-submit" onclick="submitAnswer()">정답 확인</button>
             <button class="btn-primary" id="btn-next" style="display: none; background: var(--text-main);" onclick="nextQuestion()">다음으로 넘어가기</button>
+            
+            <button class="btn-hint" id="btn-hint" onclick="useHint()">💡 도저히 모르겠어요 (힌트 보기)</button>
         </div>
     </div>
 
@@ -439,7 +464,7 @@
             <div class="result-score">성공한 구절 <br><span id="res-score">0</span> / <span id="res-total">0</span></div>
             
             <div class="menu-list" id="res-actions">
-                </div>
+            </div>
         </div>
     </div>
 
@@ -466,13 +491,14 @@
         { title: "야고보서 3:17~18", text: "오직 위로부터 난 지혜는 첫째 성결하고 다음에 화평하고 관용하고 양순하며 긍휼과 선한 열매가 가득하고 편벽과 거짓이 없나니 화평케 하는 자들은 화평으로 심어 의의 열매를 거두느니라" },
         { title: "히브리서 12:6", text: "주께서 그 사랑하시는 자를 징계하시고 그의 받으시는 아들마다 채찍질하심이니라 하였으니" }
     ];
+    
     let currentList = [];
     let wrongList = [];
     let mode = '';
     let idx = 0;
     let score = 0;
+    let hintCount = 0; 
     
-    // 블록 조립용 배열
     let blockWorkspace = [];
 
     const screens = {
@@ -497,9 +523,16 @@
         for(let i=0; i<str.length; i++) {
             let code = str.charCodeAt(i) - 44032;
             if(code > -1 && code < 11172) result += cho[Math.floor(code/588)];
-            else result += str.charAt(i); // 공백이나 특수기호는 그대로
+            else result += str.charAt(i); 
         }
         return result;
+    }
+
+    // 부분 블라인드 함수 (단어를 퐁당퐁당 가림)
+    function getPartialHint(text) {
+        let words = text.split(' ');
+        // 홀수 번째 단어는 검은 블록으로 가림 (예: 하늘이 ◼︎◼︎◼︎ 영광을 ◼︎◼︎)
+        return words.map((w, i) => i % 2 !== 0 ? '◼︎'.repeat(w.length) : w).join(' ');
     }
 
     function startApp(selectedMode, isRetry = false) {
@@ -516,6 +549,8 @@
 
     function loadQuestion() {
         const item = currentList[idx];
+        hintCount = 0; 
+
         document.getElementById('progress-text').innerText = `${idx + 1} / ${currentList.length}`;
         document.getElementById('verse-title').innerText = item.title;
         
@@ -524,9 +559,9 @@
         const orderUI = document.getElementById('order-ui');
         const btnSub = document.getElementById('btn-submit');
         const btnNext = document.getElementById('btn-next');
+        const btnHint = document.getElementById('btn-hint');
         const toast = document.getElementById('status-toast');
         
-        // 초기화
         display.style.display = 'block';
         display.style.color = 'var(--text-main)';
         display.style.background = 'var(--surface)';
@@ -538,13 +573,15 @@
         toast.style.display = 'none';
         btnSub.style.display = 'block';
         btnNext.style.display = 'none';
+        
+        btnHint.style.display = (mode === 'read' || mode === 'typing') ? 'none' : 'block';
+        btnHint.innerText = "💡 도저히 모르겠어요 (힌트 보기)";
 
         if (mode === 'read') {
             display.innerText = item.text;
             input.style.display = 'none';
             btnSub.innerText = "다 외웠습니다";
             
-            // 암기 카드 기능 (터치 시 글자 가리기/보이기)
             let isHidden = false;
             display.onclick = () => {
                 isHidden = !isHidden;
@@ -618,10 +655,9 @@
         updateWorkspace();
     }
 
-    // 타자 입력 실시간 검사 로직
     document.getElementById('input-area').addEventListener('input', function(e) {
         if (mode === 'typing') {
-            document.getElementById('status-toast').style.display = 'none'; // 타이핑 시작하면 에러 숨김
+            document.getElementById('status-toast').style.display = 'none'; 
             const correctText = currentList[idx].text;
             const inputVal = e.target.value;
             let html = '';
@@ -651,15 +687,46 @@
 
     function showToast(type, msg) {
         const toast = document.getElementById('status-toast');
-        toast.className = `status-toast ${type === 'success' ? 'toast-success' : 'toast-error'}`;
+        toast.className = 'status-toast'; 
+        if (type === 'success') toast.classList.add('toast-success');
+        else if (type === 'error') toast.classList.add('toast-error');
+        else if (type === 'hint') toast.classList.add('toast-hint');
+        
         toast.innerHTML = msg;
         toast.style.display = 'block';
+    }
+
+    // --- 힌트 기능 (수정됨) ---
+    function useHint() {
+        const item = currentList[idx];
+        hintCount++;
+        
+        // 힌트 사용 시 오답(재도전) 리스트에 추가
+        if (!wrongList.includes(item)) wrongList.push(item);
+        
+        if (hintCount === 1) {
+            let hintText = getChoseong(item.text);
+            if (mode === 'choseong') {
+                // 초성 모드일 때는 바로 2차 힌트(부분 가림)로 넘어감
+                hintText = getPartialHint(item.text);
+                document.getElementById('btn-hint').innerText = "💡 조금 더 보여주세요";
+            } else {
+                document.getElementById('btn-hint').innerText = "💡 2단계 힌트 보기";
+            }
+            showToast('hint', `💡 1단계 힌트:<br><span style="font-weight:400; display:block; margin-top:6px; font-size:16px;">${hintText}</span>`);
+        } 
+        else {
+            // 2차 힌트: 퐁당퐁당 반만 가림
+            let hintText = getPartialHint(item.text);
+            showToast('hint', `💡 2단계 힌트 (부분 공개):<br><span style="font-weight:400; display:block; margin-top:6px; font-size:16px;">${hintText}</span>`);
+            // 더 이상의 힌트는 주지 않고 직접 제출 후 오답 처리를 유도
+            document.getElementById('btn-hint').style.display = 'none';
+        }
     }
 
     function submitAnswer() {
         const item = currentList[idx];
         
-        // 통독 모드는 그냥 바로 넘어감
         if (mode === 'read') {
             score++;
             nextQuestion();
@@ -679,13 +746,13 @@
             showToast('success', '✨ 완벽합니다!');
             
             document.getElementById('btn-submit').style.display = 'none';
+            document.getElementById('btn-hint').style.display = 'none';
             document.getElementById('btn-next').style.display = 'block';
             document.getElementById('btn-next').focus();
         } else {
-            // 틀렸을 때 화면 흔들림 효과
             const app = document.querySelector('.app-container');
             app.classList.remove('shake');
-            void app.offsetWidth; // trigger reflow
+            void app.offsetWidth; 
             app.classList.add('shake');
 
             if (mode === 'typing' || mode === 'choseong') {
@@ -693,18 +760,19 @@
                 if (!wrongList.includes(item)) wrongList.push(item);
                 document.getElementById('input-area').focus();
             } else {
-                // 단어조립이나 마스터 모드에서는 틀리면 정답 보여주고 넘어감
                 document.getElementById('input-area').disabled = true;
                 if(mode === 'order') document.getElementById('workspace').style.pointerEvents = 'none';
                 
+                // 여기서만 전체 정답을 노출
                 showToast('error', `오답입니다.<div class="correct-ans">정답: ${item.text}</div>`);
-                wrongList.push(item);
+                if (!wrongList.includes(item)) wrongList.push(item);
 
                 const display = document.getElementById('text-display');
                 display.innerText = item.text;
                 display.style.display = 'block';
 
                 document.getElementById('btn-submit').style.display = 'none';
+                document.getElementById('btn-hint').style.display = 'none'; 
                 document.getElementById('btn-next').style.display = 'block';
             }
         }
