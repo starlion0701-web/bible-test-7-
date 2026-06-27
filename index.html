@@ -8,7 +8,7 @@
         @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
         
         :root {
-            --primary: #3182F6; /* 토스 블루 */
+            --primary: #3182F6; 
             --primary-hover: #1B64DA;
             --bg-color: #F2F4F6;
             --surface: #FFFFFF;
@@ -37,7 +37,6 @@
             min-height: 100vh;
         }
 
-        /* 모바일 앱 프레임워크 느낌 */
         .app-container {
             width: 100%;
             max-width: 440px;
@@ -87,33 +86,14 @@
             z-index: 20;
         }
 
-        .app-title {
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--text-main);
-            letter-spacing: -0.5px;
-        }
-
-        .app-subtitle {
-            font-size: 15px;
-            color: var(--text-sub);
-            margin-top: 6px;
-            font-weight: 500;
-        }
+        .app-title { font-size: 26px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+        .app-subtitle { font-size: 15px; color: var(--text-sub); margin-top: 6px; font-weight: 500; }
 
         /* Content Area */
-        .content {
-            padding: 0 20px 30px;
-            flex: 1;
-        }
+        .content { padding: 0 20px 30px; flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
 
         /* Menu Cards */
-        .menu-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 10px;
-        }
+        .menu-list { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; padding-bottom: 20px; }
 
         .menu-card {
             background: var(--surface);
@@ -126,252 +106,132 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.02);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
             border: 1px solid transparent;
+            position: relative;
         }
 
-        .menu-card:active {
-            transform: scale(0.97);
-            background: #f9fafb;
-        }
+        .menu-card:active { transform: scale(0.97); background: #f9fafb; }
 
         .menu-icon {
-            font-size: 28px;
-            width: 48px;
-            height: 48px;
-            background: var(--bg-color);
-            border-radius: 14px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            font-size: 28px; width: 48px; height: 48px; background: var(--bg-color);
+            border-radius: 14px; display: flex; justify-content: center; align-items: center;
         }
 
-        .menu-text-wrap {
-            flex: 1;
-            text-align: left;
+        .menu-text-wrap { flex: 1; text-align: left; }
+
+        .menu-title-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;}
+        .menu-title { font-size: 17px; font-weight: 700; color: var(--text-main); }
+        .menu-desc { font-size: 13px; color: var(--text-sub); font-weight: 500; line-height: 1.4;}
+
+        .badge-count {
+            background: #F2F4F6; color: #8B95A1; font-size: 12px; font-weight: 700;
+            padding: 4px 8px; border-radius: 12px; transition: all 0.3s;
         }
 
-        .menu-title {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 4px;
-        }
-
-        .menu-desc {
-            font-size: 13px;
-            color: var(--text-sub);
-            font-weight: 500;
-        }
-
-        /* Top Nav for Play Screens */
+        /* Top Nav */
         .play-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; background: var(--surface); border-bottom: 1px solid var(--border);
         }
 
         .btn-back {
-            background: none;
-            border: none;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-sub);
-            cursor: pointer;
-            padding: 8px 0;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            background: none; border: none; font-size: 16px; font-weight: 600;
+            color: var(--text-sub); cursor: pointer; padding: 8px 0; display: flex; align-items: center; gap: 4px;
         }
 
-        .badge-progress {
-            background: var(--bg-color);
-            color: var(--primary);
-            font-size: 13px;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 20px;
-        }
+        .badge-progress { background: var(--bg-color); color: var(--primary); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 20px; }
 
-        /* Verse Display */
-        .verse-header {
-            margin: 24px 0 16px;
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--text-main);
-        }
+        /* Play Elements */
+        .verse-header { margin: 24px 0 16px; font-size: 22px; font-weight: 800; color: var(--text-main); }
+        .text-display { background: var(--surface); padding: 24px; border-radius: 20px; font-size: 18px; line-height: 1.6; color: var(--text-main); box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 24px; font-weight: 500; word-break: keep-all; white-space: pre-wrap; transition: all 0.3s; }
 
-        .text-display {
-            background: var(--surface);
-            padding: 24px;
-            border-radius: 20px;
-            font-size: 18px;
-            line-height: 1.6;
-            color: var(--text-main);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-            margin-bottom: 24px;
-            font-weight: 500;
-            word-break: keep-all;
-            white-space: pre-wrap;
-            transition: all 0.3s;
-        }
+        .input-area { width: 100%; min-height: 120px; background: var(--surface); border: 2px solid transparent; border-radius: 20px; padding: 20px; font-size: 18px; line-height: 1.6; color: var(--text-main); resize: none; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 20px; font-weight: 500; transition: border-color 0.2s; }
+        .input-area:focus { outline: none; border-color: var(--primary); }
+        .input-area::placeholder { color: #B0B8C1; }
 
-        /* Typing & Input */
-        .input-area {
-            width: 100%;
-            min-height: 120px;
-            background: var(--surface);
-            border: 2px solid transparent;
-            border-radius: 20px;
-            padding: 20px;
-            font-size: 18px;
-            line-height: 1.6;
-            color: var(--text-main);
-            resize: none;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-            margin-bottom: 20px;
-            font-weight: 500;
-            transition: border-color 0.2s;
-        }
+        .btn-primary { width: 100%; background: var(--primary); color: white; border: none; padding: 18px; border-radius: 16px; font-size: 17px; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+        .btn-primary:active { transform: scale(0.98); background: var(--primary-hover); }
 
-        .input-area:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
+        .btn-hint { width: 100%; background: transparent; color: var(--text-sub); border: none; padding: 14px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; border-radius: 12px; transition: background 0.2s, color 0.2s; }
+        .btn-hint:active { background: var(--border); color: var(--text-main); }
 
-        .input-area::placeholder {
-            color: #B0B8C1;
-        }
-
-        /* Buttons */
-        .btn-primary {
-            width: 100%;
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 18px;
-            border-radius: 16px;
-            font-size: 17px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-        }
-
-        .btn-primary:active {
-            transform: scale(0.98);
-            background: var(--primary-hover);
-        }
-
-        .btn-primary:disabled {
-            background: #D1D6DB;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* 힌트 버튼 디자인 */
-        .btn-hint {
-            width: 100%;
-            background: transparent;
-            color: var(--text-sub);
-            border: none;
-            padding: 14px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 8px;
-            border-radius: 12px;
-            transition: background 0.2s, color 0.2s;
-        }
-        
-        .btn-hint:active {
-            background: var(--border);
-            color: var(--text-main);
-        }
-
-        /* Order Mode */
-        .workspace-area {
-            min-height: 100px;
-            background: var(--surface);
-            border-radius: 20px;
-            padding: 16px;
-            margin-bottom: 16px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-content: flex-start;
-            border: 2px dashed var(--border);
-        }
-
-        .pool-area {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 24px;
-        }
-
-        .word-chip {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-main);
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-            cursor: pointer;
-            transition: all 0.2s;
-            user-select: none;
-        }
-
+        .workspace-area { min-height: 100px; background: var(--surface); border-radius: 20px; padding: 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; border: 2px dashed var(--border); }
+        .pool-area { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .word-chip { background: var(--surface); border: 1px solid var(--border); padding: 10px 16px; border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--text-main); box-shadow: 0 2px 6px rgba(0,0,0,0.04); cursor: pointer; transition: all 0.2s; user-select: none; }
         .word-chip:active { transform: scale(0.92); }
         .workspace-chip { background: var(--bg-color); border-color: transparent; }
 
-        /* Real-time feedback */
         .t-correct { color: var(--success); font-weight: 700; }
         .t-wrong { color: var(--danger); font-weight: 700; background: var(--danger-bg); border-radius: 4px; padding: 0 2px; }
         .t-cursor { border-bottom: 3px solid var(--primary); animation: blink 1s infinite; }
-        
         .choseong-hint { color: var(--primary); font-weight: 700; background: #e8f3ff; padding: 2px 6px; border-radius: 6px; }
 
         @keyframes blink { 50% { border-color: transparent; } }
-        
         .shake { animation: shakeError 0.4s ease-in-out; }
-        @keyframes shakeError {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
-        }
+        @keyframes shakeError { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
-        /* Status Toast */
-        .status-toast {
-            padding: 16px 20px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-            font-weight: 600;
-            font-size: 15px;
-            display: none;
-            animation: slideUp 0.3s ease;
-            line-height: 1.5;
-            word-break: keep-all;
-        }
+        .status-toast { padding: 16px 20px; border-radius: 16px; margin-bottom: 20px; font-weight: 600; font-size: 15px; display: none; animation: slideUp 0.3s ease; line-height: 1.5; word-break: keep-all; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
         .toast-success { background: var(--success-bg); color: #009944; }
         .toast-error { background: var(--danger-bg); color: #C92A36; }
         .toast-hint { background: #e8f3ff; color: var(--primary); }
-        
         .correct-ans { margin-top: 6px; font-weight: 500; color: var(--text-sub); font-size: 14px; }
         
-        /* Result Screen */
-        .result-wrap {
-            text-align: center;
-            padding: 60px 20px 20px;
-        }
+        .result-wrap { text-align: center; padding: 60px 20px 20px; }
         .result-emoji { font-size: 64px; margin-bottom: 16px; }
         .result-title { font-size: 28px; font-weight: 800; color: var(--text-main); margin-bottom: 12px; }
         .result-score { font-size: 20px; color: var(--text-sub); font-weight: 600; margin-bottom: 40px; }
         .result-score span { color: var(--primary); font-size: 28px; font-weight: 800; }
+
+        /* --- 게임 전용 디자인 --- */
+        .game-board { 
+            height: 380px; 
+            flex: none; 
+            background: #191F28; border-radius: 20px; position: relative; overflow: hidden; margin-bottom: 16px; margin-top:16px; box-shadow: inset 0 4px 20px rgba(0,0,0,0.5); 
+        }
+        .falling-word { position: absolute; background: white; color: var(--text-main); font-weight: 700; padding: 6px 14px; border-radius: 20px; font-size: 15px; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: top 0.05s linear, transform 0.15s ease, opacity 0.15s ease; border: 2px solid transparent;}
+        
+        /* 아이템 단어 스타일 (폭탄 & 하트) */
+        .word-bomb { background: var(--danger-bg) !important; color: var(--danger) !important; border: 2px solid var(--danger) !important; font-weight: 800; }
+        .word-heart { background: var(--success-bg) !important; color: #009944 !important; border: 2px solid var(--success) !important; font-weight: 800; }
+
+        .game-stats { display: flex; justify-content: space-between; margin-bottom: 10px; padding: 0 10px; }
+        .stat-box { background: var(--surface); padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 16px; color: var(--text-main); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .heart { color: var(--danger); letter-spacing: 2px;}
+        .game-input-wrap { display: flex; gap: 8px; margin-bottom: 20px;}
+        .game-input { flex: 1; height: 56px; border-radius: 16px; border: 2px solid transparent; padding: 0 20px; font-size: 17px; font-weight: 600; background: var(--surface); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .game-input:focus { outline: none; border-color: var(--primary); }
+        .btn-fire { background: var(--primary); color: white; border: none; border-radius: 16px; width: 80px; font-weight: 700; font-size: 16px; cursor: pointer; }
+        .btn-fire:active { background: var(--primary-hover); transform: scale(0.95); }
+
+        /* --- 미니게임 블링크 & 번쩍임 애니메이션 --- */
+        
+        /* 폭탄 단어 깜빡임 */
+        @keyframes bombBlink {
+            0%, 100% { background-color: var(--danger-bg); color: var(--danger); border-color: var(--danger); transform: scale(1); }
+            50% { background-color: var(--danger); color: white; border-color: white; transform: scale(1.1); box-shadow: 0 0 12px rgba(240, 68, 82, 0.6); }
+        }
+        .word-bomb { animation: bombBlink 0.5s infinite; }
+
+        /* 하트 단어 두근거림 */
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); box-shadow: 0 0 12px rgba(4, 199, 85, 0.5); }
+        }
+        .word-heart { animation: heartPulse 0.8s infinite ease-in-out; }
+
+        /* 게임 보드 피격/회복 시 번쩍임 효과 */
+        @keyframes flashRed {
+            0% { background-color: #191F28; }
+            50% { background-color: #4a1c20; box-shadow: inset 0 0 50px rgba(240, 68, 82, 0.8); }
+            100% { background-color: #191F28; }
+        }
+        @keyframes flashGreen {
+            0% { background-color: #191F28; }
+            50% { background-color: #153823; box-shadow: inset 0 0 50px rgba(4, 199, 85, 0.8); }
+            100% { background-color: #191F28; }
+        }
+        .board-flash-red { animation: flashRed 0.3s ease-out !important; }
+        .board-flash-green { animation: flashGreen 0.3s ease-out !important; }
     </style>
 </head>
 <body>
@@ -380,7 +240,7 @@
     
     <div id="screen-home" class="screen active">
         <div class="header">
-            <div class="app-title">WordMaster Pro</div>
+            <div class="app-title">말씀 암기</div>
             <div class="app-subtitle">가장 완벽한 말씀 각인 시스템</div>
         </div>
         <div class="content">
@@ -389,23 +249,23 @@
                 <div class="menu-card" onclick="startApp('read')">
                     <div class="menu-icon">👀</div>
                     <div class="menu-text-wrap">
-                        <div class="menu-title">암기 카드 (통독)</div>
-                        <div class="menu-desc">원문을 읽고 화면을 터치해 가려보세요.</div>
+                        <div class="menu-title-wrap"><span class="menu-title">암기 카드</span><span class="badge-count" id="badge-read">0번 수행함</span></div>
+                        <div class="menu-desc">본문을 읽고 화면을 터치해 가려보세요.</div>
                     </div>
                 </div>
 
                 <div class="menu-card" onclick="startApp('typing')">
                     <div class="menu-icon">⌨️</div>
                     <div class="menu-text-wrap">
-                        <div class="menu-title">실시간 타자 훈련</div>
-                        <div class="menu-desc">원문을 보며 정확하고 빠르게 따라 칩니다.</div>
+                        <div class="menu-title-wrap"><span class="menu-title">따라치며 외우기</span><span class="badge-count" id="badge-typing">0번 수행함</span></div>
+                        <div class="menu-desc">본문을 보며 정확하고 빠르게 따라 칩니다.</div>
                     </div>
                 </div>
 
                 <div class="menu-card" style="border: 2px solid var(--primary);" onclick="startApp('choseong')">
                     <div class="menu-icon">🎯</div>
                     <div class="menu-text-wrap">
-                        <div class="menu-title">초성 연상 훈련 (New)</div>
+                        <div class="menu-title-wrap"><span class="menu-title">초성 연상 외우기</span><span class="badge-count" id="badge-choseong">0번 수행함</span></div>
                         <div class="menu-desc">초성 힌트만 보고 전체 문장을 완성하세요.</div>
                     </div>
                 </div>
@@ -413,7 +273,7 @@
                 <div class="menu-card" onclick="startApp('order')">
                     <div class="menu-icon">🧩</div>
                     <div class="menu-text-wrap">
-                        <div class="menu-title">단어 블록 조립</div>
+                        <div class="menu-title-wrap"><span class="menu-title">단어 블록 맞추기</span><span class="badge-count" id="badge-order">0번 수행함</span></div>
                         <div class="menu-desc">흩어진 단어들을 올바른 순서로 맞춥니다.</div>
                     </div>
                 </div>
@@ -421,8 +281,16 @@
                 <div class="menu-card" onclick="startApp('master')">
                     <div class="menu-icon">🧠</div>
                     <div class="menu-text-wrap">
-                        <div class="menu-title">마스터 블라인드</div>
+                        <div class="menu-title-wrap"><span class="menu-title">마스터 블라인드</span><span class="badge-count" id="badge-master">0번 수행함</span></div>
                         <div class="menu-desc">아무 힌트 없이 완벽하게 암송합니다.</div>
+                    </div>
+                </div>
+
+                <div class="menu-card" style="background: #191F28;" onclick="startGame()">
+                    <div class="menu-icon" style="background: #333D4B;">🎮</div>
+                    <div class="menu-text-wrap">
+                        <div class="menu-title-wrap"><span class="menu-title" style="color: white;">말씀 방어전 (게임)</span><span class="badge-count" id="badge-game" style="background:#333D4B; color:#8B95A1;">0번 수행함</span></div>
+                        <div class="menu-desc" style="color: #8B95A1;">떨어지는 단어를 치고, 💣폭탄은 피하세요!</div>
                     </div>
                 </div>
 
@@ -432,13 +300,12 @@
 
     <div id="screen-play" class="screen">
         <div class="play-nav">
-            <button class="btn-back" onclick="goHome()">❮ 뒤로</button>
+            <button class="btn-back" onclick="goHome()">❮ 메인</button>
             <div class="badge-progress" id="progress-text">1 / 18</div>
         </div>
         
         <div class="content" style="padding-top: 10px;">
             <div class="verse-header" id="verse-title">시편 19편 1절</div>
-            
             <div id="text-display" class="text-display"></div>
             
             <div id="order-ui" style="display: none;">
@@ -452,8 +319,28 @@
             
             <button class="btn-primary" id="btn-submit" onclick="submitAnswer()">정답 확인</button>
             <button class="btn-primary" id="btn-next" style="display: none; background: var(--text-main);" onclick="nextQuestion()">다음으로 넘어가기</button>
-            
             <button class="btn-hint" id="btn-hint" onclick="useHint()">💡 도저히 모르겠어요 (힌트 보기)</button>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen" style="background-color: var(--bg-color);">
+        <div class="play-nav">
+            <button class="btn-back" onclick="endGameEarly()">❮ 포기하기</button>
+            <div class="badge-progress">🎮 미니게임 (방어전)</div>
+        </div>
+        <div class="content" style="padding-top: 16px; display: flex; flex-direction: column;">
+            <div class="game-stats">
+                <div class="stat-box">점수: <span id="game-score" style="color:var(--primary)">0</span></div>
+                <div class="stat-box">생명: <span id="game-lives" class="heart">♥♥♥♥♥</span></div>
+            </div>
+            
+            <div class="game-board" id="game-board">
+                </div>
+
+            <div class="game-input-wrap">
+                <input type="text" id="game-input" class="game-input" placeholder="단어를 입력하세요" autocomplete="off" autocorrect="off" autocapitalize="off">
+                <button class="btn-fire" onclick="fireWord()">발사</button>
+            </div>
         </div>
     </div>
 
@@ -461,16 +348,16 @@
         <div class="result-wrap">
             <div class="result-emoji" id="res-emoji">🏆</div>
             <div class="result-title" id="res-title">훈련 완료!</div>
-            <div class="result-score">성공한 구절 <br><span id="res-score">0</span> / <span id="res-total">0</span></div>
+            <div class="result-score" id="res-score-wrap">성공 <br><span id="res-score">0</span> / <span id="res-total">0</span></div>
             
-            <div class="menu-list" id="res-actions">
-            </div>
+            <div class="menu-list" id="res-actions"></div>
         </div>
     </div>
 
 </div>
 
 <script>
+    // --- 1. 데이터 베이스 및 상태 변수 ---
     const database = [
         { title: "시편 19편 1절", text: "하늘이 하나님의 영광을 선포하고 궁창이 그 손으로 하신 일을 나타내는도다" },
         { title: "시편 19편 2절", text: "날은 날에게 말하고 밤은 밤에게 지식을 전하니" },
@@ -498,25 +385,42 @@
     let idx = 0;
     let score = 0;
     let hintCount = 0; 
-    
     let blockWorkspace = [];
 
-    const screens = {
-        home: document.getElementById('screen-home'),
-        play: document.getElementById('screen-play'),
-        result: document.getElementById('screen-result')
-    };
+    // --- 2. 로컬 스토리지 (기록 저장) ---
+    let appStats = JSON.parse(localStorage.getItem('wordMasterStats')) || { read:0, typing:0, choseong:0, order:0, master:0, game:0 };
 
-    function navTo(screenName) {
-        Object.values(screens).forEach(s => s.classList.remove('active'));
-        screens[screenName].classList.add('active');
+    function saveStats() {
+        localStorage.setItem('wordMasterStats', JSON.stringify(appStats));
+        updateBadges();
     }
 
-    function goHome() {
-        navTo('home');
+    function updateBadges() {
+        const modes = ['read', 'typing', 'choseong', 'order', 'master', 'game'];
+        modes.forEach(m => {
+            const badge = document.getElementById(`badge-${m}`);
+            if (badge) {
+                const count = appStats[m] || 0;
+                badge.innerText = `${count}번 수행함`;
+                
+                if (m === 'game') {
+                    badge.style.background = count > 0 ? '#1B64DA' : '#333D4B';
+                    badge.style.color = count > 0 ? '#FFFFFF' : '#8B95A1';
+                } else {
+                    badge.style.background = count > 0 ? '#e8f3ff' : '#F2F4F6';
+                    badge.style.color = count > 0 ? 'var(--primary)' : '#8B95A1';
+                }
+            }
+        });
     }
 
-    // 초성 추출 함수
+    const screens = { home: document.getElementById('screen-home'), play: document.getElementById('screen-play'), game: document.getElementById('screen-game'), result: document.getElementById('screen-result') };
+    function navTo(screenName) { Object.values(screens).forEach(s => s.classList.remove('active')); screens[screenName].classList.add('active'); }
+    function goHome() { navTo('home'); updateBadges(); }
+
+    updateBadges(); // 앱 시작 시 뱃지 업데이트
+
+    // --- 3. 일반 학습 모드 로직 ---
     function getChoseong(str) {
         const cho = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
         let result = "";
@@ -528,29 +432,20 @@
         return result;
     }
 
-    // 부분 블라인드 함수 (단어를 퐁당퐁당 가림)
     function getPartialHint(text) {
         let words = text.split(' ');
-        // 홀수 번째 단어는 검은 블록으로 가림 (예: 하늘이 ◼︎◼︎◼︎ 영광을 ◼︎◼︎)
         return words.map((w, i) => i % 2 !== 0 ? '◼︎'.repeat(w.length) : w).join(' ');
     }
 
     function startApp(selectedMode, isRetry = false) {
         mode = selectedMode;
-        if (!isRetry) {
-            currentList = [...database];
-            wrongList = [];
-        }
-        idx = 0;
-        score = 0;
-        navTo('play');
-        loadQuestion();
+        if (!isRetry) { currentList = [...database]; wrongList = []; }
+        idx = 0; score = 0; navTo('play'); loadQuestion();
     }
 
     function loadQuestion() {
         const item = currentList[idx];
         hintCount = 0; 
-
         document.getElementById('progress-text').innerText = `${idx + 1} / ${currentList.length}`;
         document.getElementById('verse-title').innerText = item.title;
         
@@ -562,58 +457,26 @@
         const btnHint = document.getElementById('btn-hint');
         const toast = document.getElementById('status-toast');
         
-        display.style.display = 'block';
-        display.style.color = 'var(--text-main)';
-        display.style.background = 'var(--surface)';
-        display.onclick = null;
-        input.style.display = 'block';
-        input.value = '';
-        input.disabled = false;
-        orderUI.style.display = 'none';
-        toast.style.display = 'none';
-        btnSub.style.display = 'block';
-        btnNext.style.display = 'none';
+        display.style.display = 'block'; display.style.color = 'var(--text-main)'; display.style.background = 'var(--surface)'; display.onclick = null;
+        input.style.display = 'block'; input.value = ''; input.disabled = false;
+        orderUI.style.display = 'none'; toast.style.display = 'none'; btnSub.style.display = 'block'; btnNext.style.display = 'none';
         
         btnHint.style.display = (mode === 'read' || mode === 'typing') ? 'none' : 'block';
         btnHint.innerText = "💡 도저히 모르겠어요 (힌트 보기)";
 
         if (mode === 'read') {
-            display.innerText = item.text;
-            input.style.display = 'none';
-            btnSub.innerText = "다 외웠습니다";
-            
+            display.innerText = item.text; input.style.display = 'none'; btnSub.innerText = "다 외웠습니다";
             let isHidden = false;
             display.onclick = () => {
                 isHidden = !isHidden;
-                if(isHidden) {
-                    display.style.color = 'transparent';
-                    display.style.background = '#E5E8EB';
-                } else {
-                    display.style.color = 'var(--text-main)';
-                    display.style.background = 'var(--surface)';
-                }
+                if(isHidden) { display.style.color = 'transparent'; display.style.background = '#E5E8EB'; } 
+                else { display.style.color = 'var(--text-main)'; display.style.background = 'var(--surface)'; }
             };
         }
-        else if (mode === 'typing') {
-            let html = `<span class="t-cursor">${item.text[0]}</span>` + item.text.slice(1);
-            display.innerHTML = html;
-            input.focus();
-        }
-        else if (mode === 'choseong') {
-            const hint = getChoseong(item.text);
-            display.innerHTML = `<span class="choseong-hint">${hint}</span>`;
-            input.focus();
-        }
-        else if (mode === 'master') {
-            display.style.display = 'none';
-            input.focus();
-        }
-        else if (mode === 'order') {
-            input.style.display = 'none';
-            display.style.display = 'none';
-            orderUI.style.display = 'block';
-            initOrderGame(item.text);
-        }
+        else if (mode === 'typing') { display.innerHTML = `<span class="t-cursor">${item.text[0]}</span>` + item.text.slice(1); input.focus(); }
+        else if (mode === 'choseong') { display.innerHTML = `<span class="choseong-hint">${getChoseong(item.text)}</span>`; input.focus(); }
+        else if (mode === 'master') { display.style.display = 'none'; input.focus(); }
+        else if (mode === 'order') { input.style.display = 'none'; display.style.display = 'none'; orderUI.style.display = 'block'; initOrderGame(item.text); }
     }
 
     function initOrderGame(text) {
@@ -621,17 +484,14 @@
         const pool = document.getElementById('pool');
         document.getElementById('workspace').innerHTML = '<span style="color:#B0B8C1; font-size:15px; padding:8px;">순서대로 탭하세요...</span>';
         pool.innerHTML = '';
-
         let words = text.split(' ').sort(() => Math.random() - 0.5);
         words.forEach((word) => {
             let chip = document.createElement('div');
-            chip.className = 'word-chip';
-            chip.innerText = word;
+            chip.className = 'word-chip'; chip.innerText = word;
             chip.onclick = () => {
                 if(chip.style.visibility !== 'hidden') {
                     blockWorkspace.push({ word: word, ref: chip });
-                    chip.style.visibility = 'hidden';
-                    updateWorkspace();
+                    chip.style.visibility = 'hidden'; updateWorkspace();
                 }
             };
             pool.appendChild(chip);
@@ -640,37 +500,23 @@
 
     function updateWorkspace() {
         const ws = document.getElementById('workspace');
-        if (blockWorkspace.length === 0) {
-            ws.innerHTML = '<span style="color:#B0B8C1; font-size:15px; padding:8px;">순서대로 탭하세요...</span>';
-            return;
-        }
-        ws.innerHTML = blockWorkspace.map((obj, i) => 
-            `<div class="word-chip workspace-chip" onclick="removeBlock(${i})">${obj.word}</div>`
-        ).join('');
+        if (blockWorkspace.length === 0) { ws.innerHTML = '<span style="color:#B0B8C1; font-size:15px; padding:8px;">순서대로 탭하세요...</span>'; return; }
+        ws.innerHTML = blockWorkspace.map((obj, i) => `<div class="word-chip workspace-chip" onclick="removeBlock(${i})">${obj.word}</div>`).join('');
     }
 
     function removeBlock(index) {
         let removed = blockWorkspace.splice(index, 1)[0];
-        removed.ref.style.visibility = 'visible';
-        updateWorkspace();
+        removed.ref.style.visibility = 'visible'; updateWorkspace();
     }
 
     document.getElementById('input-area').addEventListener('input', function(e) {
         if (mode === 'typing') {
             document.getElementById('status-toast').style.display = 'none'; 
-            const correctText = currentList[idx].text;
-            const inputVal = e.target.value;
-            let html = '';
-            for (let i = 0; i < correctText.length; i++) {
-                if (i < inputVal.length) {
-                    html += (correctText[i] === inputVal[i]) 
-                        ? `<span class="t-correct">${correctText[i]}</span>` 
-                        : `<span class="t-wrong">${correctText[i]}</span>`;
-                } else if (i === inputVal.length) {
-                    html += `<span class="t-cursor">${correctText[i]}</span>`;
-                } else {
-                    html += `<span>${correctText[i]}</span>`;
-                }
+            const cText = currentList[idx].text; const iVal = e.target.value; let html = '';
+            for (let i = 0; i < cText.length; i++) {
+                if (i < iVal.length) { html += (cText[i] === iVal[i]) ? `<span class="t-correct">${cText[i]}</span>` : `<span class="t-wrong">${cText[i]}</span>`; } 
+                else if (i === iVal.length) { html += `<span class="t-cursor">${cText[i]}</span>`; } 
+                else { html += `<span>${cText[i]}</span>`; }
             }
             document.getElementById('text-display').innerHTML = html;
         }
@@ -679,8 +525,7 @@
     document.getElementById('input-area').addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
             e.preventDefault();
-            const btnSub = document.getElementById('btn-submit');
-            if (btnSub.style.display !== 'none') submitAnswer();
+            if (document.getElementById('btn-submit').style.display !== 'none') submitAnswer();
             else nextQuestion();
         }
     });
@@ -688,38 +533,21 @@
     function showToast(type, msg) {
         const toast = document.getElementById('status-toast');
         toast.className = 'status-toast'; 
-        if (type === 'success') toast.classList.add('toast-success');
-        else if (type === 'error') toast.classList.add('toast-error');
-        else if (type === 'hint') toast.classList.add('toast-hint');
-        
-        toast.innerHTML = msg;
-        toast.style.display = 'block';
+        if (type === 'success') toast.classList.add('toast-success'); else if (type === 'error') toast.classList.add('toast-error'); else if (type === 'hint') toast.classList.add('toast-hint');
+        toast.innerHTML = msg; toast.style.display = 'block';
     }
 
-    // --- 힌트 기능 (수정됨) ---
     function useHint() {
-        const item = currentList[idx];
-        hintCount++;
-        
-        // 힌트 사용 시 오답(재도전) 리스트에 추가
+        const item = currentList[idx]; hintCount++;
         if (!wrongList.includes(item)) wrongList.push(item);
-        
         if (hintCount === 1) {
             let hintText = getChoseong(item.text);
-            if (mode === 'choseong') {
-                // 초성 모드일 때는 바로 2차 힌트(부분 가림)로 넘어감
-                hintText = getPartialHint(item.text);
-                document.getElementById('btn-hint').innerText = "💡 조금 더 보여주세요";
-            } else {
-                document.getElementById('btn-hint').innerText = "💡 2단계 힌트 보기";
-            }
+            if (mode === 'choseong') { hintText = getPartialHint(item.text); document.getElementById('btn-hint').innerText = "💡 조금 더 보여주세요"; } 
+            else { document.getElementById('btn-hint').innerText = "💡 2단계 힌트 보기"; }
             showToast('hint', `💡 1단계 힌트:<br><span style="font-weight:400; display:block; margin-top:6px; font-size:16px;">${hintText}</span>`);
-        } 
-        else {
-            // 2차 힌트: 퐁당퐁당 반만 가림
+        } else {
             let hintText = getPartialHint(item.text);
             showToast('hint', `💡 2단계 힌트 (부분 공개):<br><span style="font-weight:400; display:block; margin-top:6px; font-size:16px;">${hintText}</span>`);
-            // 더 이상의 힌트는 주지 않고 직접 제출 후 오답 처리를 유도
             document.getElementById('btn-hint').style.display = 'none';
         }
     }
@@ -727,53 +555,33 @@
     function submitAnswer() {
         const item = currentList[idx];
         
-        if (mode === 'read') {
-            score++;
-            nextQuestion();
-            return;
+        if (idx === currentList.length - 1) {
+            appStats[mode] = (appStats[mode] || 0) + 1;
+            saveStats();
         }
+
+        if (mode === 'read') { score++; nextQuestion(); return; }
 
         let userAnswer = mode === 'order' ? blockWorkspace.map(b => b.word).join(' ') : document.getElementById('input-area').value.trim();
         if (userAnswer === '') return;
-
         const isCorrect = userAnswer.replace(/\s+/g, '') === item.text.replace(/\s+/g, '');
         
         if (isCorrect) {
-            score++;
-            document.getElementById('input-area').disabled = true;
+            score++; document.getElementById('input-area').disabled = true;
             if(mode === 'order') document.getElementById('workspace').style.pointerEvents = 'none';
-            
             showToast('success', '✨ 완벽합니다!');
-            
-            document.getElementById('btn-submit').style.display = 'none';
-            document.getElementById('btn-hint').style.display = 'none';
-            document.getElementById('btn-next').style.display = 'block';
-            document.getElementById('btn-next').focus();
+            document.getElementById('btn-submit').style.display = 'none'; document.getElementById('btn-hint').style.display = 'none'; document.getElementById('btn-next').style.display = 'block'; document.getElementById('btn-next').focus();
         } else {
-            const app = document.querySelector('.app-container');
-            app.classList.remove('shake');
-            void app.offsetWidth; 
-            app.classList.add('shake');
-
+            const app = document.querySelector('.app-container'); app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
             if (mode === 'typing' || mode === 'choseong') {
                 showToast('error', '⚠️ 오타가 있습니다. 수정 후 다시 제출해주세요.');
-                if (!wrongList.includes(item)) wrongList.push(item);
-                document.getElementById('input-area').focus();
+                if (!wrongList.includes(item)) wrongList.push(item); document.getElementById('input-area').focus();
             } else {
-                document.getElementById('input-area').disabled = true;
-                if(mode === 'order') document.getElementById('workspace').style.pointerEvents = 'none';
-                
-                // 여기서만 전체 정답을 노출
+                document.getElementById('input-area').disabled = true; if(mode === 'order') document.getElementById('workspace').style.pointerEvents = 'none';
                 showToast('error', `오답입니다.<div class="correct-ans">정답: ${item.text}</div>`);
                 if (!wrongList.includes(item)) wrongList.push(item);
-
-                const display = document.getElementById('text-display');
-                display.innerText = item.text;
-                display.style.display = 'block';
-
-                document.getElementById('btn-submit').style.display = 'none';
-                document.getElementById('btn-hint').style.display = 'none'; 
-                document.getElementById('btn-next').style.display = 'block';
+                const display = document.getElementById('text-display'); display.innerText = item.text; display.style.display = 'block';
+                document.getElementById('btn-submit').style.display = 'none'; document.getElementById('btn-hint').style.display = 'none'; document.getElementById('btn-next').style.display = 'block';
             }
         }
     }
@@ -781,49 +589,274 @@
     function nextQuestion() {
         if(mode === 'order') document.getElementById('workspace').style.pointerEvents = 'auto';
         idx++;
-        if (idx < currentList.length) {
-            loadQuestion();
-        } else {
-            finishGame();
-        }
+        if (idx < currentList.length) loadQuestion();
+        else finishGame();
     }
 
     function finishGame() {
         navTo('result');
         document.getElementById('res-score').innerText = score;
         document.getElementById('res-total').innerText = currentList.length;
+        document.getElementById('res-score-wrap').innerHTML = `성공 구절<br><span id="res-score">${score}</span> / <span id="res-total">${currentList.length}</span>`;
+
+        const actionWrap = document.getElementById('res-actions');
+        actionWrap.innerHTML = `<div class="menu-card" onclick="goHome()" style="background: var(--bg-color);"><div class="menu-text-wrap" style="text-align: center;"><div class="menu-title" style="margin: 0;">🏠 메인 화면으로</div></div></div>`;
+
+        if (wrongList.length > 0) {
+            document.getElementById('res-emoji').innerText = "🔥"; document.getElementById('res-title').innerText = "조금 더 분발하세요!";
+            const retryBtn = document.createElement('div'); retryBtn.className = 'menu-card'; retryBtn.style.background = 'var(--text-main)';
+            retryBtn.innerHTML = `<div class="menu-text-wrap" style="text-align: center; color: white;"><div class="menu-title" style="margin: 0; color: white;">오답 노트 재도전 (${wrongList.length}문제)</div></div>`;
+            retryBtn.onclick = () => { currentList = [...wrongList]; wrongList = []; startApp(mode, true); };
+            actionWrap.insertBefore(retryBtn, actionWrap.firstChild);
+        } else {
+            document.getElementById('res-emoji').innerText = "🎉"; document.getElementById('res-title').innerText = "완벽하게 마스터했습니다!";
+        }
+    }
+
+    // --- 4. 미니게임 (아이템 + 난이도 조절 포함 완벽 수정본) ---
+    let gameLoop;
+    let spawnTimer; // SetTimeout 기반으로 유동적 시간 관리
+    let activeWords = [];
+    let gLives = 5;
+    let gScore = 0;
+    let allWordPool = []; 
+
+    // 화면 번쩍임 효과 트리거 함수 (상단으로 이동)
+    function triggerBoardFlash(type) {
+        const board = document.getElementById('game-board');
+        const className = type === 'damage' ? 'board-flash-red' : 'board-flash-green';
+        
+        // 진행 중인 애니메이션 리셋 후 다시 실행
+        board.classList.remove('board-flash-red', 'board-flash-green');
+        void board.offsetWidth; 
+        board.classList.add(className);
+    }
+
+    function startGame() {
+        navTo('game');
+        mode = 'game';
+        
+        allWordPool = database.map(v => v.text.split(' ')).flat().filter(w => w.length >= 2);
+        
+        gLives = 5; gScore = 0; 
+        activeWords.forEach(w => w.el.remove()); 
+        activeWords = [];
+        document.getElementById('game-input').value = '';
+        updateGameHeader();
+        
+        clearTimeout(spawnTimer);
+        clearInterval(gameLoop);
+        
+        setTimeout(() => {
+            gameLoop = setInterval(updateGamePhysics, 30); 
+            scheduleSpawn(); // 단어 소환 사이클 시작
+            document.getElementById('game-input').focus();
+        }, 300); 
+    }
+
+    function updateGameHeader() {
+        document.getElementById('game-score').innerText = gScore;
+        let heartStr = ''; for(let i=0; i<5; i++) { heartStr += (i<gLives) ? '♥' : '♡'; }
+        document.getElementById('game-lives').innerText = heartStr;
+    }
+
+    function scheduleSpawn() {
+        if (gLives <= 0 || mode !== 'game') return;
+        
+        spawnGameWord();
+        
+        // 60점마다 레벨 상승 (생성 주기 단축)
+        let currentLevel = Math.floor(gScore / 60);
+        // 기본 1.8초, 레벨당 0.2초씩 감소, 최소 0.7초까지
+        let spawnRate = Math.max(1800 - (currentLevel * 200), 700);
+        
+        spawnTimer = setTimeout(scheduleSpawn, spawnRate);
+    }
+
+    function spawnGameWord() {
+        if (gLives <= 0) return;
+        
+        const board = document.getElementById('game-board');
+        let rWord = allWordPool[Math.floor(Math.random() * allWordPool.length)];
+        
+        // 아이템 타입 결정
+        let type = 'normal';
+        let rand = Math.random();
+        
+        if (rand < 0.15) { 
+            type = 'bomb'; // 15% 확률 폭탄
+        } else if (rand < 0.30 && gLives < 5) {
+            type = 'heart'; // 15% 확률 하트 (단, 생명이 깎였을 때만)
+        }
+        
+        const span = document.createElement('div');
+        span.className = 'falling-word';
+        
+        if (type === 'bomb') {
+            span.classList.add('word-bomb');
+            span.innerText = '💣 ' + rWord; 
+        } else if (type === 'heart') {
+            span.classList.add('word-heart');
+            span.innerText = '💖 ' + rWord;
+        } else {
+            span.innerText = rWord;
+        }
+        
+        board.appendChild(span);
+
+        const maxX = board.clientWidth - span.clientWidth - 20; 
+        const startX = Math.random() * Math.max(maxX, 0) + 10;
+        
+        const wordObj = { word: rWord, type: type, el: span, y: 0, x: startX };
+        span.style.left = `${startX}px`;
+        span.style.top = `0px`;
+        
+        activeWords.push(wordObj);
+    }
+
+      function updateGamePhysics() {
+        if (mode !== 'game') return;
+        const boardHeight = document.getElementById('game-board').clientHeight; 
+        
+        // 점수에 따라 단어 떨어지는 속도가 점진적으로 빨라짐
+        let currentLevel = Math.floor(gScore / 100);
+        let currentSpeed = 1.2 + (currentLevel * 0.3); 
+        
+        for (let i = activeWords.length - 1; i >= 0; i--) {
+            let w = activeWords[i];
+            w.y += currentSpeed; 
+            
+            // 💡 [수정된 부분] transform 대신 top을 사용하여 충돌을 방지합니다.
+            w.el.style.top = `${w.y}px`; 
+            
+            // 바닥에 닿았을 때
+            if (w.y > boardHeight - 35) {
+                let deadWord = activeWords.splice(i, 1)[0]; 
+                deadWord.el.remove(); 
+                
+                // 폭탄이나 하트가 바닥에 닿으면 그냥 사라짐 (페널티 없음)
+                if (deadWord.type === 'normal') {
+                    gLives--;
+                    updateGameHeader();
+                    
+                    triggerBoardFlash('damage'); // 💥 화면 빨갛게 번쩍!
+                    
+                    const app = document.querySelector('.app-container');
+                    app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
+
+                    if (gLives <= 0) { gameOver(); break; }
+                }
+            }
+        }
+    }
+
+    function fireWord() {
+        const inputEl = document.getElementById('game-input');
+        const typed = inputEl.value.trim();
+        
+        if (typed === '') { inputEl.value = ''; return; }
+
+        let hitIndex = -1;
+        let max_Y = -1;
+        
+        // 스마트 타겟팅: 폭탄을 피해서 '일반' 단어를 먼저 맞추도록 설정
+        for (let i = 0; i < activeWords.length; i++) {
+            if (activeWords[i].word === typed && activeWords[i].type !== 'bomb' && activeWords[i].y > max_Y) {
+                hitIndex = i; max_Y = activeWords[i].y;
+            }
+        }
+        
+        // 일반 단어가 없으면 폭탄이라도 맞아야 함
+        if (hitIndex === -1) {
+            for (let i = 0; i < activeWords.length; i++) {
+                if (activeWords[i].word === typed && activeWords[i].y > max_Y) {
+                    hitIndex = i; max_Y = activeWords[i].y;
+                }
+            }
+        }
+
+        if (hitIndex > -1) {
+            let hitWord = activeWords.splice(hitIndex, 1)[0]; 
+            
+            if (hitWord.type === 'bomb') {
+                // 폭탄을 맞췄을 때: 감점 및 생명력 차감
+                hitWord.el.style.background = 'var(--danger)';
+                hitWord.el.style.color = 'white';
+                hitWord.el.style.transform += ' scale(1.4)';
+                
+                gLives--;
+                gScore = Math.max(0, gScore - 20); // 20점 깎임 (0점 밑으론 안 내려감)
+                
+                triggerBoardFlash('damage'); // 💥 화면 빨갛게 번쩍!
+                
+                // 화면 강하게 흔들기
+                const app = document.querySelector('.app-container');
+                app.classList.remove('shake'); void app.offsetWidth; app.classList.add('shake');
+                
+            } else if (hitWord.type === 'heart') {
+                // 하트를 맞췄을 때: 생명력 회복
+                hitWord.el.style.background = 'var(--success)';
+                hitWord.el.style.color = 'white';
+                hitWord.el.style.transform += ' scale(1.4)';
+                
+                if (gLives < 5) gLives++;
+                gScore += 10;
+                
+                triggerBoardFlash('heal'); // 💚 화면 초록색으로 번쩍!
+                
+            } else {
+                // 일반 단어를 맞췄을 때
+                hitWord.el.style.background = 'var(--success)';
+                hitWord.el.style.color = 'white';
+                hitWord.el.style.transform += ' scale(1.2)';
+                
+                gScore += 10;
+            }
+
+            hitWord.el.style.opacity = '0';
+            setTimeout(() => { hitWord.el.remove(); }, 150);
+            
+            updateGameHeader();
+            if (gLives <= 0) { gameOver(); }
+        } 
+        
+        inputEl.value = '';
+    }
+
+    document.getElementById('game-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); fireWord(); }
+    });
+
+    function endGameEarly() {
+        clearInterval(gameLoop); clearTimeout(spawnTimer);
+        goHome();
+    }
+
+    function gameOver() {
+        clearInterval(gameLoop); clearTimeout(spawnTimer);
+        document.getElementById('game-input').blur(); 
+        
+        appStats['game'] = (appStats['game'] || 0) + 1;
+        saveStats();
+
+        navTo('result');
+        document.getElementById('res-emoji').innerText = "👾";
+        document.getElementById('res-title').innerText = "게임 오버!";
+        document.getElementById('res-score-wrap').innerHTML = `최종 점수<br><span id="res-score">${gScore}</span> 점`;
 
         const actionWrap = document.getElementById('res-actions');
         actionWrap.innerHTML = `
+            <div class="menu-card" style="background: var(--text-main);" onclick="startGame()">
+                <div class="menu-text-wrap" style="text-align: center;">
+                    <div class="menu-title" style="margin: 0; color: white;">🔄 다시 도전하기</div>
+                </div>
+            </div>
             <div class="menu-card" onclick="goHome()" style="background: var(--bg-color);">
                 <div class="menu-text-wrap" style="text-align: center;">
                     <div class="menu-title" style="margin: 0;">🏠 메인 화면으로</div>
                 </div>
             </div>
         `;
-
-        if (wrongList.length > 0) {
-            document.getElementById('res-emoji').innerText = "🔥";
-            document.getElementById('res-title').innerText = "조금 더 분발하세요!";
-            
-            const retryBtn = document.createElement('div');
-            retryBtn.className = 'menu-card';
-            retryBtn.style.background = 'var(--text-main)';
-            retryBtn.innerHTML = `
-                <div class="menu-text-wrap" style="text-align: center; color: white;">
-                    <div class="menu-title" style="margin: 0; color: white;">오답 노트 재도전 (${wrongList.length}문제)</div>
-                </div>
-            `;
-            retryBtn.onclick = () => {
-                currentList = [...wrongList];
-                wrongList = [];
-                startApp(mode, true);
-            };
-            actionWrap.insertBefore(retryBtn, actionWrap.firstChild);
-        } else {
-            document.getElementById('res-emoji').innerText = "🎉";
-            document.getElementById('res-title').innerText = "완벽하게 마스터했습니다!";
-        }
     }
 </script>
 </body>
